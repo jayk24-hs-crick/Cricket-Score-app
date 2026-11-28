@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Weekend Cage Cricket Scorer</title>
+  <title>HSPL Weekend Cage Cricket Scorer</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- SheetJS for Excel / CSV Import -->
@@ -31,7 +31,7 @@
     <div class="flex items-center gap-2">
       <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center font-black text-white text-lg">🏏</div>
       <div>
-        <h1 class="text-sm font-bold tracking-tight text-white leading-tight">HS Weekend Cricket</h1>
+        <h1 class="text-sm font-bold tracking-tight text-white leading-tight">HSPL Weekend Cricket</h1>
         <p class="text-[10px] text-emerald-400 font-semibold" id="headerMatchStatus">Ready</p>
       </div>
     </div>
@@ -94,7 +94,7 @@
             </div>
           </div>
           <button type="button" onclick="switchTab('scorecard')" class="px-2.5 py-1.5 bg-slate-950 text-amber-300 text-xs font-black rounded-lg shadow">
-            Awards & Summary
+            Awards & NRR
           </button>
         </div>
 
@@ -120,7 +120,7 @@
         <div class="flex items-baseline justify-between">
           <div>
             <div class="flex items-center gap-1.5">
-              <h2 class="text-xl font-extrabold text-white" id="battingTeamDisplay">Hawks</h2>
+              <h2 class="text-xl font-extrabold text-white" id="battingTeamDisplay">HS Hurricanes</h2>
               <span id="battingTeamWinnerCrown" class="text-lg hidden">👑</span>
             </div>
             <div class="flex items-baseline gap-2 mt-1">
@@ -167,7 +167,7 @@
               <span id="strikerNameDisplay">--</span>
             </div>
             <div class="flex items-center gap-4 text-xs font-mono">
-              <span id="strikerStretch" class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-amber-950 border border-amber-600/40 text-amber-300">0/12</span>
+              <span id="strikerStretch" class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-amber-950 border border-amber-600/40 text-amber-300">0/9</span>
               <span class="font-bold text-white"><span id="strikerRuns">0</span>(<span id="strikerBalls">0</span>)</span>
               <span class="text-slate-400"><span id="strikerFours">0</span>/<span id="strikerSixes">0</span></span>
               <span class="text-emerald-300" id="strikerSR">0.0</span>
@@ -189,7 +189,7 @@
               <span id="nonStrikerNameDisplay">--</span>
             </div>
             <div class="flex items-center gap-4 text-xs font-mono">
-              <span id="nonStrikerStretch" class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-400">0/12</span>
+              <span id="nonStrikerStretch" class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-slate-400">0/9</span>
               <span class="font-bold text-slate-300"><span id="nonStrikerRuns">0</span>(<span id="nonStrikerBalls">0</span>)</span>
               <span class="text-slate-500"><span id="nonStrikerFours">0</span>/<span id="nonStrikerSixes">0</span></span>
               <span class="text-slate-400" id="nonStrikerSR">0.0</span>
@@ -254,8 +254,8 @@
       <!-- SCORER KEYPAD -->
       <div id="scorerKeypad" class="scorer-control bg-slate-900 rounded-2xl border border-slate-800 p-3 shadow-lg space-y-2.5">
         <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex justify-between items-center">
-          <span id="keypadRuleHint">Scoring Pad (Strike auto-rotates every 3 legal balls)</span>
-          <span class="text-emerald-400 font-normal">Cage Rules</span>
+          <span id="keypadRuleHint">Scoring Pad (3-ball swap · 9-ball max spell)</span>
+          <span class="text-emerald-400 font-normal">HSPL Rules</span>
         </div>
 
         <!-- 8-Keypad -->
@@ -312,7 +312,7 @@
       <div id="scorecardWinnerBanner" class="hidden bg-slate-900 border border-amber-500/50 p-4 rounded-xl shadow-lg space-y-1 text-center">
         <span class="text-2xl">🏆</span>
         <h3 class="font-black text-amber-400 text-base" id="scorecardWinnerText">Match Finished</h3>
-        <p class="text-xs text-slate-300" id="scorecardWinnerSub">Detailed figures and post-match awards computed below</p>
+        <p class="text-xs text-slate-300" id="scorecardWinnerSub">Detailed figures, NRR & post-match awards computed below</p>
       </div>
 
       <div class="flex justify-between items-center bg-slate-900 p-3 rounded-xl border border-slate-800">
@@ -330,7 +330,7 @@
         </div>
       </div>
 
-      <!-- SUPER OVER SCORECARD CARD (Displayed when Super Over played) -->
+      <!-- SUPER OVER SCORECARD CARD -->
       <div id="superOverScorecardContainer" class="hidden bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/30 rounded-xl border border-emerald-500/50 p-3.5 shadow-xl space-y-2.5">
         <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
           <span class="text-xs font-black text-amber-400 uppercase tracking-wider">⚡ Super Over Tie-Breaker</span>
@@ -429,6 +429,29 @@
         </div>
       </div>
 
+      <!-- POST-MATCH NET RUN RATE (NRR) CARD -->
+      <div id="matchNrrContainer" class="hidden bg-slate-900 rounded-xl border border-emerald-500/40 p-3.5 shadow-md space-y-2">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm">📊</span>
+            <h4 class="font-bold text-emerald-400 text-xs uppercase tracking-wider">Match Net Run Rate (NRR)</h4>
+          </div>
+          <span class="text-[10px] text-slate-400">ICC Formula</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+          <div class="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800 flex flex-col">
+            <span class="text-[11px] font-sans font-bold text-slate-300 truncate" id="nrrTeam1Name">Team 1</span>
+            <span class="text-base font-black mt-0.5" id="nrrTeam1Value">+0.000</span>
+            <span class="text-[10px] text-slate-400 mt-0.5" id="nrrTeam1Sub">For: 0.00 | Agst: 0.00</span>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800 flex flex-col">
+            <span class="text-[11px] font-sans font-bold text-slate-300 truncate" id="nrrTeam2Name">Team 2</span>
+            <span class="text-base font-black mt-0.5" id="nrrTeam2Value">-0.000</span>
+            <span class="text-[10px] text-slate-400 mt-0.5" id="nrrTeam2Sub">For: 0.00 | Agst: 0.00</span>
+          </div>
+        </div>
+      </div>
+
       <!-- POST-MATCH AWARDS & HIGHLIGHTS SECTION -->
       <div id="matchAwardsContainer" class="hidden bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/30 rounded-xl border border-amber-500/50 p-3.5 shadow-xl space-y-2.5">
         <div class="flex items-center justify-between border-b border-slate-800 pb-2">
@@ -519,8 +542,35 @@
       </div>
     </div>
 
-    <!-- ================= TAB: HISTORY ================= -->
+    <!-- ================= TAB: HISTORY & TOURNAMENT STANDINGS ================= -->
     <div id="tabHistory" class="hidden space-y-3">
+      <!-- Cumulative Tournament Points & NRR Standings Table -->
+      <div id="tournamentStandingsContainer" class="hidden bg-slate-900 rounded-xl border border-emerald-500/40 p-3 shadow-lg space-y-2">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm">📈</span>
+            <h3 class="font-bold text-emerald-400 text-xs uppercase tracking-wider">HSPL Standings & Cumulative NRR</h3>
+          </div>
+          <span class="text-[10px] text-slate-400">Completed Matches</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="text-slate-500 border-b border-slate-800/70 text-[11px]">
+                <th class="py-1">Team</th>
+                <th class="text-right">P</th>
+                <th class="text-right">W</th>
+                <th class="text-right">L</th>
+                <th class="text-right">T</th>
+                <th class="text-right">Pts</th>
+                <th class="text-right">NRR</th>
+              </tr>
+            </thead>
+            <tbody id="tournamentStandingsBody" class="divide-y divide-slate-800/40 text-slate-200 font-mono text-[11px]"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="flex justify-between items-center bg-slate-900 p-3 rounded-xl border border-slate-800">
         <div>
           <h3 class="font-bold text-white text-sm">Saved & Auto-Archived Matches</h3>
@@ -544,37 +594,57 @@
     <div id="tabSetup" class="hidden space-y-4">
       <div class="bg-slate-900 rounded-xl border border-slate-800 p-4 space-y-3">
         <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-          <h3 class="font-bold text-white text-sm">Match Configuration</h3>
-          <span class="text-[10px] text-emerald-400 font-bold">🎙️ Voice Input Enabled</span>
+          <h3 class="font-bold text-white text-sm">HSPL Match Configuration</h3>
+          <span class="text-[10px] text-emerald-400 font-bold">8 Teams Pre-Loaded</span>
         </div>
         
         <div class="grid grid-cols-2 gap-3">
+          <!-- Team A Dropdown + Editable Name -->
           <div>
             <div class="flex justify-between items-center mb-1">
-              <label class="text-xs text-slate-400">Team 1 (Bat 1st)</label>
+              <label class="text-xs text-slate-400 font-semibold">Team A</label>
               <button type="button" id="micBtnT1" onclick="startVoiceInput('setupTeam1Name', 'micBtnT1', false)" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] font-bold text-emerald-400 hover:bg-slate-700 flex items-center gap-1">
                 🎙️ Mic
               </button>
             </div>
-            <input type="text" id="setupTeam1Name" value="Hawks" onchange="refreshLineupSelectors()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+            <select id="setupTeam1Select" onchange="onTeamPresetSelect(1)" class="w-full bg-slate-800 border border-emerald-500/40 rounded-lg px-2 py-1.5 text-xs text-emerald-300 font-bold mb-1.5"></select>
+            <input type="text" id="setupTeam1Name" value="HS Hurricanes" oninput="onTeamNameTyped(1)" class="w-full bg-slate-850 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-slate-200" placeholder="Custom Team A Name">
           </div>
 
+          <!-- Team B Dropdown + Editable Name -->
           <div>
             <div class="flex justify-between items-center mb-1">
-              <label class="text-xs text-slate-400">Team 2 (Bowl 1st)</label>
+              <label class="text-xs text-slate-400 font-semibold">Team B</label>
               <button type="button" id="micBtnT2" onclick="startVoiceInput('setupTeam2Name', 'micBtnT2', false)" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] font-bold text-emerald-400 hover:bg-slate-700 flex items-center gap-1">
                 🎙️ Mic
               </button>
             </div>
-            <input type="text" id="setupTeam2Name" value="Tigers" onchange="refreshLineupSelectors()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+            <select id="setupTeam2Select" onchange="onTeamPresetSelect(2)" class="w-full bg-slate-800 border border-emerald-500/40 rounded-lg px-2 py-1.5 text-xs text-emerald-300 font-bold mb-1.5"></select>
+            <input type="text" id="setupTeam2Name" value="Mighty Splendours" oninput="onTeamNameTyped(2)" class="w-full bg-slate-850 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-slate-200" placeholder="Custom Team B Name">
+          </div>
+
+          <!-- Toss / Choose Team Batting First -->
+          <div class="col-span-2 p-2.5 rounded-xl bg-slate-950/80 border border-amber-500/40 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-400">🪙 Toss: Choose Team Batting First</span>
+              <span class="text-[10px] text-emerald-400 font-semibold" id="tossSummaryBadge">Bat 1st: HS Hurricanes</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="tossBatFirstBtn1" onclick="setBattingFirstChoice(1)" class="py-2 px-2 rounded-lg text-xs font-black border transition truncate bg-emerald-600 text-white border-emerald-400 shadow">
+                🏏 HS Hurricanes
+              </button>
+              <button type="button" id="tossBatFirstBtn2" onclick="setBattingFirstChoice(2)" class="py-2 px-2 rounded-lg text-xs font-bold border transition truncate bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700">
+                Mighty Splendours
+              </button>
+            </div>
           </div>
 
           <div>
-            <label class="text-xs text-slate-400 block mb-1">Team 1 Captain (c)</label>
+            <label class="text-xs text-slate-400 block mb-1" id="setupCap1Label">Team A Captain (c)</label>
             <select id="setupT1Captain" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-emerald-400 font-bold"></select>
           </div>
           <div>
-            <label class="text-xs text-slate-400 block mb-1">Team 2 Captain (c)</label>
+            <label class="text-xs text-slate-400 block mb-1" id="setupCap2Label">Team B Captain (c)</label>
             <select id="setupT2Captain" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-emerald-400 font-bold"></select>
           </div>
           <div>
@@ -621,18 +691,18 @@
 
       <!-- Opening Lineup -->
       <div class="bg-slate-900 rounded-xl border border-slate-800 p-4 space-y-3">
-        <h3 class="font-bold text-white text-sm border-b border-slate-800 pb-2">1st Innings: Opening Lineup (For New Match)</h3>
+        <h3 class="font-bold text-white text-sm border-b border-slate-800 pb-2" id="setupOpeningLineupHeader">1st Innings: HS Hurricanes Batting</h3>
         <div class="space-y-2 text-xs">
           <div>
-            <label class="text-slate-400 block mb-1">Opening Striker (🏏* - Team 1):</label>
+            <label class="text-slate-400 block mb-1" id="setupStrikerLabel">Opening Striker (🏏* - HS Hurricanes):</label>
             <select id="setupT1OpeningStriker" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-emerald-400 font-semibold"></select>
           </div>
           <div>
-            <label class="text-slate-400 block mb-1">Opening Non-Striker (Team 1):</label>
+            <label class="text-slate-400 block mb-1" id="setupNonStrikerLabel">Opening Non-Striker (HS Hurricanes):</label>
             <select id="setupT1OpeningNonStriker" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 font-semibold"></select>
           </div>
           <div>
-            <label class="text-slate-400 block mb-1">Opening Bowler (Team 2):</label>
+            <label class="text-slate-400 block mb-1" id="setupBowlerLabel">Opening Bowler (Mighty Splendours):</label>
             <select id="setupT2OpeningBowler" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-amber-300 font-semibold"></select>
           </div>
         </div>
@@ -642,38 +712,28 @@
       <div class="bg-slate-900 rounded-xl border border-slate-800 p-4 space-y-3">
         <div class="flex justify-between items-center border-b border-slate-800 pb-2">
           <h3 class="font-bold text-white text-sm">Squad Rosters</h3>
-          <span class="text-[10px] text-emerald-400 font-bold">Edit names in-place or add late arrivals</span>
+          <span class="text-[10px] text-emerald-400 font-bold">Auto-populated · Edit anytime</span>
         </div>
 
         <div class="grid grid-cols-2 gap-3 text-xs">
           <div>
             <div class="flex justify-between items-center mb-1">
-              <label class="text-[11px] font-bold text-slate-400">Team 1 Players</label>
-              <button type="button" id="micBtnRosterT1" onclick="startVoiceInput('setupT1Roster', 'micBtnRosterT1', true)" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] font-bold text-emerald-400 hover:bg-slate-700 flex items-center gap-1">
-                🎙️ Add Player
+              <label class="text-[11px] font-bold text-slate-400 truncate" id="setupRoster1Label">HS Hurricanes</label>
+              <button type="button" id="micBtnRosterT1" onclick="startVoiceInput('setupT1Roster', 'micBtnRosterT1', true)" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] font-bold text-emerald-400 hover:bg-slate-700 flex items-center gap-1 shrink-0">
+                🎙️ Add
               </button>
             </div>
-            <textarea id="setupT1Roster" oninput="refreshLineupSelectors()" rows="6" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-xs text-white font-mono leading-tight">Rohit
-Virat
-Surya
-Hardik
-Rinku
-Axar</textarea>
+            <textarea id="setupT1Roster" oninput="refreshLineupSelectors()" rows="8" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-xs text-white font-mono leading-tight"></textarea>
           </div>
 
           <div>
             <div class="flex justify-between items-center mb-1">
-              <label class="text-[11px] font-bold text-slate-400">Team 2 Players</label>
-              <button type="button" id="micBtnRosterT2" onclick="startVoiceInput('setupT2Roster', 'micBtnRosterT2', true)" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] font-bold text-emerald-400 hover:bg-slate-700 flex items-center gap-1">
-                🎙️ Add Player
+              <label class="text-[11px] font-bold text-slate-400 truncate" id="setupRoster2Label">Mighty Splendours</label>
+              <button type="button" id="micBtnRosterT2" onclick="startVoiceInput('setupT2Roster', 'micBtnRosterT2', true)" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] font-bold text-emerald-400 hover:bg-slate-700 flex items-center gap-1 shrink-0">
+                🎙️ Add
               </button>
             </div>
-            <textarea id="setupT2Roster" oninput="refreshLineupSelectors()" rows="6" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-xs text-white font-mono leading-tight">Bumrah
-Shami
-Kuldeep
-Siraj
-Arshdeep
-Chahal</textarea>
+            <textarea id="setupT2Roster" oninput="refreshLineupSelectors()" rows="8" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-xs text-white font-mono leading-tight"></textarea>
           </div>
         </div>
 
@@ -705,13 +765,11 @@ Chahal</textarea>
       </div>
 
       <div class="space-y-2.5 text-xs">
-        <!-- Batting Order -->
         <div>
           <label class="text-slate-300 font-semibold block mb-1">Who Bats 1st in Super Over?</label>
           <select id="soBattingOrderSelect" onchange="populateSuperOverSelectors()" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-emerald-300 font-bold text-xs"></select>
         </div>
 
-        <!-- Wicket & Strike Swap Rules -->
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="text-slate-400 text-[11px] block mb-1">Wicket Limit:</label>
@@ -729,7 +787,6 @@ Chahal</textarea>
           </div>
         </div>
 
-        <!-- Team Batting 1st in SO -->
         <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
           <span class="text-[11px] font-black text-emerald-400 uppercase tracking-wider block" id="soBat1TeamLabel">1st Innings Batting Squad (3 Batters)</span>
           <div class="grid grid-cols-3 gap-1.5">
@@ -752,7 +809,6 @@ Chahal</textarea>
           </div>
         </div>
 
-        <!-- Team Batting 2nd in SO -->
         <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
           <span class="text-[11px] font-black text-sky-400 uppercase tracking-wider block" id="soBat2TeamLabel">2nd Innings Batting Squad (3 Batters)</span>
           <div class="grid grid-cols-3 gap-1.5">
@@ -785,7 +841,7 @@ Chahal</textarea>
     </div>
   </div>
 
-  <!-- CHOOSE BATSMAN MODAL (CAGE RULES ENFORCED) -->
+  <!-- CHOOSE BATSMAN MODAL -->
   <div id="chooseBatterModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-emerald-500/60 rounded-2xl w-full max-w-sm p-4 space-y-3 shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 pb-2">
@@ -873,7 +929,7 @@ Chahal</textarea>
     </div>
   </div>
 
-  <!-- DISMISSAL MODAL (OUT) WITH FIELDER / KEEPER DROPDOWN -->
+  <!-- DISMISSAL MODAL (OUT) -->
   <div id="wicketModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-rose-500/60 rounded-2xl w-full max-w-sm p-4 space-y-3 shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 pb-2">
@@ -901,7 +957,6 @@ Chahal</textarea>
           </select>
         </div>
 
-        <!-- Dynamic Fielder / Wicketkeeper Dropdown -->
         <div id="wicketFielderContainer" class="hidden">
           <label id="wicketFielderLabel" class="text-amber-300 font-semibold block mb-1">Caught By (Fielder):</label>
           <select id="wicketFielderSelect" class="w-full bg-slate-800 border border-amber-500/50 rounded-lg p-2 text-amber-200 font-semibold"></select>
@@ -949,13 +1004,13 @@ Chahal</textarea>
     </div>
   </div>
 
-  <!-- 12-BALL FORCED PAUSE MODAL -->
+  <!-- 9-BALL FORCED PAUSE MODAL -->
   <div id="forcedPauseModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-amber-500/50 rounded-2xl w-full max-w-sm p-4 space-y-3 shadow-2xl">
       <div class="text-center space-y-1">
         <div class="text-2xl">⏱️</div>
-        <h3 class="font-extrabold text-amber-400 text-base">12 Balls Limit Reached!</h3>
-        <p class="text-xs text-slate-300" id="forcedPauseMsg">Batsman faced 12 consecutive balls and must pause.</p>
+        <h3 class="font-extrabold text-amber-400 text-base">9 Balls Limit Reached!</h3>
+        <p class="text-xs text-slate-300" id="forcedPauseMsg">Batsman faced 9 consecutive balls and must step out.</p>
       </div>
 
       <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700 space-y-2 text-xs">
@@ -1052,18 +1107,63 @@ Chahal</textarea>
 
   <!-- JAVASCRIPT ENGINE -->
   <script>
-    const MATCH_STORAGE_KEY = 'hs_cricket_match_v45_super_over_and_audit_fixes';
-    const HISTORY_STORAGE_KEY = 'hs_cricket_history_v45_super_over_and_audit_fixes';
+    const MATCH_STORAGE_KEY = 'hs_cricket_match_v47_hspl_final_9ball_rule';
+    const HISTORY_STORAGE_KEY = 'hs_cricket_history_v47_hspl_final_9ball_rule';
+    const MAX_CONSECUTIVE_BALLS = 9;
+
+    const HSPL_TEAMS = {
+      "HS Hurricanes": {
+        captain: "Smruti",
+        roster: ["Smruti", "Jay", "Hari", "Chinmay", "Bharat Ram", "Ram", "Naman"]
+      },
+      "Mighty Splendours": {
+        captain: "Prasad",
+        roster: ["Prasad", "Abhinav", "Prankur", "Naveen S", "Praveen Shetty", "Rajan", "Dinesh"]
+      },
+      "Khel Khel Mein": {
+        captain: "Sanjeev",
+        roster: ["Sanjeev", "Subrat", "Aayush", "Prasanth", "Praveen", "Mohan", "Murugan"]
+      },
+      "HS Thunderbolts": {
+        captain: "Manish",
+        roster: ["Manish", "Krish", "Shivam", "Anurag", "Rakesh P", "Ravi", "Upanshu"]
+      },
+      "RCB Splendour": {
+        captain: "Ankiet J",
+        roster: ["Ankiet J", "Rajat", "Jayaram D-blk", "Nihal", "Abhilash G", "Sumit G", "Abhilash G blk", "Anant Devi"]
+      },
+      "HS Titans": {
+        captain: "Narayan",
+        roster: ["Narayan", "Jayaram F blk", "JD", "Mohit J", "Ranjith", "Siddarth", "Kunal K", "Shourya"]
+      },
+      "Cage Crushers Reborn": {
+        captain: "Mohit",
+        roster: ["Mohit", "Minesh", "Abhay", "Naresh", "Shaswat", "Chandru", "Dhonge"]
+      },
+      "HS Mavericks": {
+        captain: "Anshu",
+        roster: ["Anshu", "Manoj", "Amitya", "Lok", "Ashok", "Vijay G", "Jaynish", "Prathamesh"]
+      }
+    };
 
     let currentRole = 'viewer';
     let pendingRetirementCheck = false;
     let isActionLocked = false;
     let activeSpeechRecognition = null;
+    let battingFirstChoice = 1;
 
     let state = {
       matchId: 'match_' + Date.now(),
-      team1: { name: 'Hawks', roster: ['Rohit', 'Virat', 'Surya', 'Hardik', 'Rinku', 'Axar'], captain: 'Rohit' },
-      team2: { name: 'Tigers', roster: ['Bumrah', 'Shami', 'Kuldeep', 'Siraj', 'Arshdeep', 'Chahal'], captain: 'Bumrah' },
+      team1: {
+        name: 'HS Hurricanes',
+        roster: [...HSPL_TEAMS["HS Hurricanes"].roster],
+        captain: HSPL_TEAMS["HS Hurricanes"].captain
+      },
+      team2: {
+        name: 'Mighty Splendours',
+        roster: [...HSPL_TEAMS["Mighty Splendours"].roster],
+        captain: HSPL_TEAMS["Mighty Splendours"].captain
+      },
       umpires: { straight: '', leg: '' },
       maxOvers: 10,
       currentInning: 1,
@@ -1071,8 +1171,8 @@ Chahal</textarea>
       matchResultText: null,
       scorerPin: '1234',
       innings: [
-        createNewInningObject('Hawks', 'Tigers'),
-        createNewInningObject('Tigers', 'Hawks')
+        createNewInningObject('HS Hurricanes', 'Mighty Splendours'),
+        createNewInningObject('Mighty Splendours', 'HS Hurricanes')
       ],
       superOver: {
         isActive: false,
@@ -1186,22 +1286,25 @@ Chahal</textarea>
           if (!targetEl) return;
 
           if (!isRoster) {
-            const formatted = spokenText.trim().replace(/\b\w/g, c => c.toUpperCase());
+            const formatted = spokenText.trim().replace(/\w/g, c => c.toUpperCase());
             targetEl.value = formatted;
-            targetEl.dispatchEvent(new Event('change'));
+            targetEl.dispatchEvent(new Event('input'));
           } else {
             let names = spokenText
-              .replace(/\band\b/gi, ',')
+              .replace(/and/gi, ',')
               .split(',')
-              .map(s => s.trim().replace(/\b\w/g, c => c.toUpperCase()))
+              .map(s => s.trim().replace(/\w/g, c => c.toUpperCase()))
               .filter(s => s.length > 0);
 
             if (names.length > 0) {
               const currentVal = targetEl.value.trim();
               if (currentVal.length === 0) {
-                targetEl.value = names.join('\n');
+                targetEl.value = names.join('
+');
               } else {
-                targetEl.value = currentVal + '\n' + names.join('\n');
+                targetEl.value = currentVal + '
+' + names.join('
+');
               }
               refreshLineupSelectors();
             }
@@ -1255,6 +1358,7 @@ Chahal</textarea>
         initInningStats(0, 0, 1, 0);
         initInningStats(1, 0, 1, 0);
       }
+      populateTeamPresetDropdowns();
       syncSetupInputsFromState();
       autoSyncLiveMatchToHistory();
       updateOversDisplay();
@@ -1263,13 +1367,93 @@ Chahal</textarea>
       renderAll();
     });
 
+    function populateTeamPresetDropdowns() {
+      const teamNames = Object.keys(HSPL_TEAMS);
+      const sel1 = document.getElementById('setupTeam1Select');
+      const sel2 = document.getElementById('setupTeam2Select');
+      const optionsHtml = teamNames.map(name => `<option value="${name}">${name}</option>`).join('') + `<option value="CUSTOM">-- Custom Team --</option>`;
+      sel1.innerHTML = optionsHtml;
+      sel2.innerHTML = optionsHtml;
+    }
+
+    function onTeamPresetSelect(slot) {
+      const selectEl = document.getElementById(`setupTeam${slot}Select`);
+      const nameInput = document.getElementById(`setupTeam${slot}Name`);
+      const rosterBox = document.getElementById(`setupT${slot}Roster`);
+      const capSelect = document.getElementById(`setupT${slot}Captain`);
+      const selectedTeam = selectEl.value;
+
+      if (selectedTeam !== 'CUSTOM' && HSPL_TEAMS[selectedTeam]) {
+        const preset = HSPL_TEAMS[selectedTeam];
+        nameInput.value = selectedTeam;
+        rosterBox.value = preset.roster.join('
+');
+        refreshLineupSelectors();
+        capSelect.value = preset.captain;
+      }
+      updateTossButtonsUI();
+    }
+
+    function onTeamNameTyped(slot) {
+      const nameInput = document.getElementById(`setupTeam${slot}Name`);
+      const selectEl = document.getElementById(`setupTeam${slot}Select`);
+      const val = nameInput.value.trim();
+      selectEl.value = HSPL_TEAMS[val] ? val : 'CUSTOM';
+      refreshLineupSelectors();
+      updateTossButtonsUI();
+    }
+
+    function setBattingFirstChoice(choice) {
+      battingFirstChoice = choice;
+      updateTossButtonsUI();
+      refreshLineupSelectors();
+    }
+
+    function updateTossButtonsUI() {
+      const tAName = document.getElementById('setupTeam1Name').value.trim() || 'Team A';
+      const tBName = document.getElementById('setupTeam2Name').value.trim() || 'Team B';
+      const btn1 = document.getElementById('tossBatFirstBtn1');
+      const btn2 = document.getElementById('tossBatFirstBtn2');
+      const badge = document.getElementById('tossSummaryBadge');
+
+      if (battingFirstChoice === 1) {
+        btn1.className = "py-2 px-2 rounded-lg text-xs font-black border transition truncate bg-emerald-600 text-white border-emerald-400 shadow";
+        btn1.innerText = `🏏 ${tAName}`;
+        btn2.className = "py-2 px-2 rounded-lg text-xs font-bold border transition truncate bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700";
+        btn2.innerText = tBName;
+        badge.innerText = `Bat 1st: ${tAName}`;
+      } else {
+        btn2.className = "py-2 px-2 rounded-lg text-xs font-black border transition truncate bg-emerald-600 text-white border-emerald-400 shadow";
+        btn2.innerText = `🏏 ${tBName}`;
+        btn1.className = "py-2 px-2 rounded-lg text-xs font-bold border transition truncate bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700";
+        btn1.innerText = tAName;
+        badge.innerText = `Bat 1st: ${tBName}`;
+      }
+
+      document.getElementById('setupCap1Label').innerText = `${tAName} Captain (c)`;
+      document.getElementById('setupCap2Label').innerText = `${tBName} Captain (c)`;
+      document.getElementById('setupRoster1Label').innerText = tAName;
+      document.getElementById('setupRoster2Label').innerText = tBName;
+    }
+
     function syncSetupInputsFromState() {
-      document.getElementById('setupTeam1Name').value = state.team1.name || 'Hawks';
-      document.getElementById('setupTeam2Name').value = state.team2.name || 'Tigers';
+      const t1Name = state.team1.name || 'HS Hurricanes';
+      const t2Name = state.team2.name || 'Mighty Splendours';
+
+      document.getElementById('setupTeam1Name').value = t1Name;
+      document.getElementById('setupTeam2Name').value = t2Name;
+      document.getElementById('setupTeam1Select').value = HSPL_TEAMS[t1Name] ? t1Name : 'CUSTOM';
+      document.getElementById('setupTeam2Select').value = HSPL_TEAMS[t2Name] ? t2Name : 'CUSTOM';
+
       document.getElementById('setupMaxOvers').value = state.maxOvers || 10;
       document.getElementById('setupScorerPin').value = state.scorerPin || '1234';
-      document.getElementById('setupT1Roster').value = (state.team1.roster || []).join('\n');
-      document.getElementById('setupT2Roster').value = (state.team2.roster || []).join('\n');
+      document.getElementById('setupT1Roster').value = (state.team1.roster || []).join('
+');
+      document.getElementById('setupT2Roster').value = (state.team2.roster || []).join('
+');
+      battingFirstChoice = 1;
+      updateTossButtonsUI();
+
       if (state.umpires) {
         document.getElementById('setupStraightUmpire').value = state.umpires.straight || '';
         document.getElementById('setupLegUmpire').value = state.umpires.leg || '';
@@ -1298,6 +1482,7 @@ Chahal</textarea>
               : `In Progress (${state.currentInning === 1 ? '1st' : '2nd'} Inn - ${formatOvers(currentInning().legalBalls)} ov)`);
 
         const awards = state.matchWinner ? computeMatchAwards() : null;
+        const nrr = state.matchWinner ? computeMatchNRR(state) : null;
 
         const matchRecord = {
           id: state.matchId,
@@ -1312,6 +1497,7 @@ Chahal</textarea>
           isCompleted: Boolean(state.matchWinner),
           winner: state.matchWinner || "In Progress",
           awards: awards,
+          nrr: nrr,
           fullState: JSON.parse(JSON.stringify(state))
         };
 
@@ -1466,7 +1652,6 @@ Chahal</textarea>
       return isCaptain(playerName, teamName) ? `${playerName} (c)` : playerName;
     }
 
-    // Active Innings Helper (automatically routes to Super Over when active)
     function isSuperOverActive() {
       return Boolean(state.superOver && state.superOver.isActive);
     }
@@ -1476,6 +1661,120 @@ Chahal</textarea>
         return state.superOver.innings[state.superOver.currentInning - 1];
       }
       return state.innings[state.currentInning - 1];
+    }
+
+    // ================= NET RUN RATE (NRR) ENGINE =================
+    function getEffectiveBallsForNRR(inn, maxOvers, rosterLength) {
+      const maxLegalBalls = maxOvers * 6;
+      const isAllOut = inn.isInningComplete && inn.legalBalls < maxLegalBalls && inn.wickets >= (rosterLength - 1);
+      return isAllOut ? maxLegalBalls : inn.legalBalls;
+    }
+
+    function computeMatchNRR(matchState) {
+      if (!matchState || !matchState.innings || matchState.innings.length < 2) return null;
+      const inn1 = matchState.innings[0];
+      const inn2 = matchState.innings[1];
+      const maxOvers = matchState.maxOvers || 10;
+
+      const t1Balls = getEffectiveBallsForNRR(inn1, maxOvers, matchState.team1.roster.length);
+      const t2Balls = getEffectiveBallsForNRR(inn2, maxOvers, matchState.team2.roster.length);
+
+      if (t1Balls === 0 || t2Balls === 0) return null;
+
+      const t1RR = (inn1.totalRuns * 6) / t1Balls;
+      const t2RR = (inn2.totalRuns * 6) / t2Balls;
+
+      return {
+        team1Name: matchState.team1.name,
+        team1NRR: (t1RR - t2RR).toFixed(3),
+        team1ForRR: t1RR.toFixed(2),
+        team1AgainstRR: t2RR.toFixed(2),
+        team2Name: matchState.team2.name,
+        team2NRR: (t2RR - t1RR).toFixed(3),
+        team2ForRR: t2RR.toFixed(2),
+        team2AgainstRR: t1RR.toFixed(2),
+        raw: { t1Runs: inn1.totalRuns, t1Balls, t2Runs: inn2.totalRuns, t2Balls }
+      };
+    }
+
+    function computeTournamentStandings(historyRecords) {
+      const table = {};
+
+      historyRecords.forEach(rec => {
+        const st = rec.fullState;
+        if (!st || !st.matchWinner) return;
+
+        const nrrData = computeMatchNRR(st);
+        if (!nrrData) return;
+
+        [st.team1.name, st.team2.name].forEach(name => {
+          if (!table[name]) {
+            table[name] = {
+              team: name, played: 0, won: 0, lost: 0, tied: 0, points: 0,
+              runsFor: 0, ballsFor: 0, runsAgainst: 0, ballsAgainst: 0
+            };
+          }
+        });
+
+        const t1 = table[st.team1.name];
+        const t2 = table[st.team2.name];
+
+        t1.played += 1; t2.played += 1;
+        t1.runsFor += nrrData.raw.t1Runs; t1.ballsFor += nrrData.raw.t1Balls;
+        t1.runsAgainst += nrrData.raw.t2Runs; t1.ballsAgainst += nrrData.raw.t2Balls;
+
+        t2.runsFor += nrrData.raw.t2Runs; t2.ballsFor += nrrData.raw.t2Balls;
+        t2.runsAgainst += nrrData.raw.t1Runs; t2.ballsAgainst += nrrData.raw.t1Balls;
+
+        if (st.matchWinner === st.team1.name) {
+          t1.won += 1; t1.points += 2; t2.lost += 1;
+        } else if (st.matchWinner === st.team2.name) {
+          t2.won += 1; t2.points += 2; t1.lost += 1;
+        } else {
+          t1.tied += 1; t1.points += 1; t2.tied += 1; t2.points += 1;
+        }
+      });
+
+      return Object.values(table).map(row => {
+        const forRR = row.ballsFor > 0 ? (row.runsFor * 6) / row.ballsFor : 0;
+        const againstRR = row.ballsAgainst > 0 ? (row.runsAgainst * 6) / row.ballsAgainst : 0;
+        row.nrrNum = forRR - againstRR;
+        row.nrr = (row.nrrNum >= 0 ? '+' : '') + row.nrrNum.toFixed(3);
+        return row;
+      }).sort((a, b) => (b.points - a.points) || (b.nrrNum - a.nrrNum));
+    }
+
+    function renderMatchNRR() {
+      const container = document.getElementById('matchNrrContainer');
+      if (!container) return;
+
+      if (!state.matchWinner) {
+        container.classList.add('hidden');
+        return;
+      }
+
+      const nrr = computeMatchNRR(state);
+      if (!nrr) {
+        container.classList.add('hidden');
+        return;
+      }
+
+      container.classList.remove('hidden');
+
+      const val1 = parseFloat(nrr.team1NRR);
+      const val2 = parseFloat(nrr.team2NRR);
+
+      document.getElementById('nrrTeam1Name').innerText = nrr.team1Name;
+      const el1 = document.getElementById('nrrTeam1Value');
+      el1.innerText = `${val1 >= 0 ? '+' : ''}${nrr.team1NRR}`;
+      el1.className = `text-base font-black mt-0.5 ${val1 > 0 ? 'text-emerald-400' : (val1 < 0 ? 'text-rose-400' : 'text-slate-300')}`;
+      document.getElementById('nrrTeam1Sub').innerText = `For: ${nrr.team1ForRR} | Agst: ${nrr.team1AgainstRR}`;
+
+      document.getElementById('nrrTeam2Name').innerText = nrr.team2Name;
+      const el2 = document.getElementById('nrrTeam2Value');
+      el2.innerText = `${val2 >= 0 ? '+' : ''}${nrr.team2NRR}`;
+      el2.className = `text-base font-black mt-0.5 ${val2 > 0 ? 'text-emerald-400' : (val2 < 0 ? 'text-rose-400' : 'text-slate-300')}`;
+      document.getElementById('nrrTeam2Sub').innerText = `For: ${nrr.team2ForRR} | Agst: ${nrr.team2AgainstRR}`;
     }
 
     // ================= SUPER OVER SETUP & EXECUTION =================
@@ -1745,7 +2044,6 @@ Chahal</textarea>
       renderAll();
     }
 
-    // Captures batterWhoFacedBall BEFORE 3-ball swapStrike() runs
     function processBallAftermath() {
       const inn = currentInning();
       const batterWhoFacedBall = inn.strikerIndex;
@@ -1809,6 +2107,7 @@ Chahal</textarea>
       return !inn.batters.some(b => !b.isOut && b.stretchBalls < 6 && !b.isExemptFromLimit);
     }
 
+    // 9-Ball Mandatory Stepping-Out Limit
     function checkStretchLimit(batterIdx) {
       const inn = currentInning();
       if (inn.isLastManStanding) return false;
@@ -1821,7 +2120,7 @@ Chahal</textarea>
         return false;
       }
 
-      if (batter.stretchBalls >= 12) {
+      if (batter.stretchBalls >= MAX_CONSECUTIVE_BALLS) {
         batter.isPaused = true;
         batter.dismissalText = `retd (${batter.stretchBalls}b)`;
         const available = getEligibleBatters();
@@ -1840,14 +2139,14 @@ Chahal</textarea>
     }
 
     function openForcedPauseModal(batterName, availableList) {
-      document.getElementById('forcedPauseMsg').innerText = `${batterName} faced 12 consecutive balls and must pause. Select incoming batter:`;
+      document.getElementById('forcedPauseMsg').innerText = `${batterName} faced ${MAX_CONSECUTIVE_BALLS} consecutive balls and must step out. Select incoming batter:`;
       const select = document.getElementById('forcedPauseNextBatterSelect');
       select.innerHTML = '';
 
       availableList.forEach(b => {
         const opt = document.createElement('option');
         opt.value = b.originalIndex;
-        const tag = b.isExemptFromLimit ? ' (∞ Unlimited Spell)' : (b.isPaused ? ` (Resumes at ${b.stretchBalls}/12b)` : ' (Fresh - <6b)');
+        const tag = b.isExemptFromLimit ? ' (∞ Unlimited Spell)' : (b.isPaused ? ` (Resumes at ${b.stretchBalls}/${MAX_CONSECUTIVE_BALLS}b)` : ' (Fresh - <6b)');
         opt.innerText = `${getFormattedPlayerName(b.name, currentInning().battingTeam)}${tag}`;
         select.appendChild(opt);
       });
@@ -1855,7 +2154,6 @@ Chahal</textarea>
       document.getElementById('forcedPauseModal').classList.remove('hidden');
     }
 
-    // Places incoming substitute into whichever end the 12-ball paused batter currently occupies
     function confirmForcedPause() {
       const inn = currentInning();
       const select = document.getElementById('forcedPauseNextBatterSelect');
@@ -1938,7 +2236,7 @@ Chahal</textarea>
       }
 
       if (posSelect.options.length === 0) {
-        alert("Cage Rule: Neither active batter has completed 6 balls yet. Batters cannot be pulled out before facing 6 legal balls.");
+        alert("HSPL Rule: Neither active batter has completed 6 balls yet. Batters cannot be pulled out before facing 6 legal balls.");
         return;
       }
 
@@ -1957,8 +2255,8 @@ Chahal</textarea>
         opt.value = b.originalIndex;
         let badge = '';
         if (b.isExemptFromLimit) badge = ' (∞ Unlimited Spell)';
-        else if (b.isPaused) badge = ` (Resumes at ${b.stretchBalls}/12b)`;
-        else badge = ` (Fresh - ${b.stretchBalls}/12b)`;
+        else if (b.isPaused) badge = ` (Resumes at ${b.stretchBalls}/${MAX_CONSECUTIVE_BALLS}b)`;
+        else badge = ` (Fresh - ${b.stretchBalls}/${MAX_CONSECUTIVE_BALLS}b)`;
         
         opt.innerText = `${getFormattedPlayerName(b.name, inn.battingTeam)}${badge}`;
         incomingSelect.appendChild(opt);
@@ -2026,7 +2324,7 @@ Chahal</textarea>
         available.forEach(b => {
           const opt = document.createElement('option');
           opt.value = b.originalIndex;
-          const tag = isSuperOverActive() ? ' (3rd Batter)' : (b.isExemptFromLimit ? ' (∞ Unlimited)' : (b.isPaused ? ` (Resumes at ${b.stretchBalls}/12b)` : ' (Fresh - <6b)'));
+          const tag = isSuperOverActive() ? ' (3rd Batter)' : (b.isExemptFromLimit ? ' (∞ Unlimited)' : (b.isPaused ? ` (Resumes at ${b.stretchBalls}/${MAX_CONSECUTIVE_BALLS}b)` : ' (Fresh - <6b)'));
           opt.innerText = `${getFormattedPlayerName(b.name, inn.battingTeam)}${tag}`;
           nextSelect.appendChild(opt);
         });
@@ -2223,7 +2521,7 @@ Chahal</textarea>
       }
 
       if (targetSelect.options.length === 0) {
-        alert("Cage Rule: Batters cannot be tactically retired (RETD) before completing 6 balls. If injured, use OUT -> Retired Hurt.");
+        alert("HSPL Rule: Batters cannot be tactically retired (RETD) before completing 6 balls. If injured, use OUT -> Retired Hurt.");
         return;
       }
 
@@ -2239,7 +2537,7 @@ Chahal</textarea>
       available.forEach(b => {
         const opt = document.createElement('option');
         opt.value = b.originalIndex;
-        const tag = b.isExemptFromLimit ? ' (∞ Unlimited)' : (b.isPaused ? ` (Resumes at ${b.stretchBalls}/12b)` : ' (Fresh - <6b)');
+        const tag = b.isExemptFromLimit ? ' (∞ Unlimited)' : (b.isPaused ? ` (Resumes at ${b.stretchBalls}/${MAX_CONSECUTIVE_BALLS}b)` : ' (Fresh - <6b)');
         opt.innerText = `${getFormattedPlayerName(b.name, inn.battingTeam)}${tag}`;
         nextSelect.appendChild(opt);
       });
@@ -2302,7 +2600,7 @@ Chahal</textarea>
           eligible.push({ ...b, originalIndex: idx });
         }
         else if (!hasUnfinishedBenchmates) {
-          if (b.stretchBalls >= 12 || checkSquadRotationComplete()) {
+          if (b.stretchBalls >= MAX_CONSECUTIVE_BALLS || checkSquadRotationComplete()) {
             b.isExemptFromLimit = true;
           }
           eligible.push({ ...b, originalIndex: idx });
@@ -2423,7 +2721,6 @@ Chahal</textarea>
     }
 
     function checkMatchProgress() {
-      // Handle Super Over Progression
       if (isSuperOverActive()) {
         const so = state.superOver;
         const soInn1 = so.innings[0];
@@ -2462,7 +2759,6 @@ Chahal</textarea>
         return;
       }
 
-      // Main Match Progression
       const inn1 = state.innings[0];
       const inn2 = state.innings[1];
       const maxBalls = state.maxOvers * 6;
@@ -2541,30 +2837,43 @@ Chahal</textarea>
     }
 
     function refreshLineupSelectors() {
-      const t1List = document.getElementById('setupT1Roster').value.split('\n').map(s => s.trim()).filter(Boolean);
-      const t2List = document.getElementById('setupT2Roster').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const tAList = document.getElementById('setupT1Roster').value.split('
+').map(s => s.trim()).filter(Boolean);
+      const tBList = document.getElementById('setupT2Roster').value.split('
+').map(s => s.trim()).filter(Boolean);
+      const tAName = document.getElementById('setupTeam1Name').value.trim() || 'Team A';
+      const tBName = document.getElementById('setupTeam2Name').value.trim() || 'Team B';
 
       const t1Capt = document.getElementById('setupT1Captain');
       const t2Capt = document.getElementById('setupT2Captain');
+      const prevCap1 = t1Capt.value;
+      const prevCap2 = t2Capt.value;
+
+      t1Capt.innerHTML = tAList.map(name => `<option value="${name}" ${(name === prevCap1 || name === state.team1.captain) ? 'selected' : ''}>${name}</option>`).join('');
+      t2Capt.innerHTML = tBList.map(name => `<option value="${name}" ${(name === prevCap2 || name === state.team2.captain) ? 'selected' : ''}>${name}</option>`).join('');
+
+      const batFirstName = (battingFirstChoice === 1) ? tAName : tBName;
+      const bowlFirstName = (battingFirstChoice === 1) ? tBName : tAName;
+      const batFirstRoster = (battingFirstChoice === 1) ? tAList : tBList;
+      const bowlFirstRoster = (battingFirstChoice === 1) ? tBList : tAList;
+
+      document.getElementById('setupOpeningLineupHeader').innerText = `1st Innings: ${batFirstName} Batting`;
+      document.getElementById('setupStrikerLabel').innerText = `Opening Striker (🏏* - ${batFirstName}):`;
+      document.getElementById('setupNonStrikerLabel').innerText = `Opening Non-Striker (${batFirstName}):`;
+      document.getElementById('setupBowlerLabel').innerText = `Opening Bowler (${bowlFirstName}):`;
+
       const t1Striker = document.getElementById('setupT1OpeningStriker');
       const t1NonStriker = document.getElementById('setupT1OpeningNonStriker');
       const t2Bowler = document.getElementById('setupT2OpeningBowler');
 
-      t1Capt.innerHTML = t1List.map(name => `<option value="${name}" ${name === state.team1.captain ? 'selected' : ''}>${name}</option>`).join('');
-      t2Capt.innerHTML = t2List.map(name => `<option value="${name}" ${name === state.team2.captain ? 'selected' : ''}>${name}</option>`).join('');
-
-      t1Striker.innerHTML = t1List.map((name, i) => `<option value="${i}" ${i === 0 ? 'selected' : ''}>${name}</option>`).join('');
-      t1NonStriker.innerHTML = t1List.map((name, i) => `<option value="${i}" ${i === 1 ? 'selected' : ''}>${name}</option>`).join('');
-      t2Bowler.innerHTML = t2List.map((name, i) => `<option value="${i}" ${i === 0 ? 'selected' : ''}>${name}</option>`).join('');
+      t1Striker.innerHTML = batFirstRoster.map((name, i) => `<option value="${i}" ${i === 0 ? 'selected' : ''}>${name}</option>`).join('');
+      t1NonStriker.innerHTML = batFirstRoster.map((name, i) => `<option value="${i}" ${i === 1 ? 'selected' : ''}>${name}</option>`).join('');
+      t2Bowler.innerHTML = bowlFirstRoster.map((name, i) => `<option value="${i}" ${i === 0 ? 'selected' : ''}>${name}</option>`).join('');
 
       document.getElementById('setupScorerPin').value = state.scorerPin || '1234';
-      if (state.umpires) {
-        document.getElementById('setupStraightUmpire').value = state.umpires.straight || '';
-        document.getElementById('setupLegUmpire').value = state.umpires.leg || '';
-      }
+      updateTossButtonsUI();
     }
 
-    // Preserves captain by roster index and uses word-boundary matching for dismissal strings
     function updateNamesWithoutReset() {
       const newT1Name = document.getElementById('setupTeam1Name').value.trim() || state.team1.name;
       const newT2Name = document.getElementById('setupTeam2Name').value.trim() || state.team2.name;
@@ -2573,8 +2882,10 @@ Chahal</textarea>
       const straightUmp = document.getElementById('setupStraightUmpire').value.trim();
       const legUmp = document.getElementById('setupLegUmpire').value.trim();
 
-      const newT1Roster = document.getElementById('setupT1Roster').value.split('\n').map(s => s.trim()).filter(Boolean);
-      const newT2Roster = document.getElementById('setupT2Roster').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const newT1Roster = document.getElementById('setupT1Roster').value.split('
+').map(s => s.trim()).filter(Boolean);
+      const newT2Roster = document.getElementById('setupT2Roster').value.split('
+').map(s => s.trim()).filter(Boolean);
 
       if (newT1Roster.length < 2 || newT2Roster.length < 2) {
         alert("Each team needs at least 2 players!");
@@ -2612,7 +2923,7 @@ Chahal</textarea>
         return (idx !== -1 && newList[idx]) ? newList[idx] : oldName;
       };
 
-      const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\]/g, '\$&');
 
       const updateInningsCollection = (innArray) => {
         (innArray || []).forEach(inn => {
@@ -2646,7 +2957,7 @@ Chahal</textarea>
               oldBowlList.forEach((oldBw, idx) => {
                 const newBw = newBowlList[idx];
                 if (newBw && oldBw !== newBw) {
-                  const rx = new RegExp(`\\b${escapeRegex(oldBw)}\\b`, 'g');
+                  const rx = new RegExp(`\b${escapeRegex(oldBw)}\b`, 'g');
                   b.dismissalText = b.dismissalText.replace(rx, newBw);
                 }
               });
@@ -2690,17 +3001,19 @@ Chahal</textarea>
     }
 
     function applySetupAndReset() {
-      const t1Name = document.getElementById('setupTeam1Name').value.trim() || 'Team 1';
-      const t2Name = document.getElementById('setupTeam2Name').value.trim() || 'Team 2';
+      const tAName = document.getElementById('setupTeam1Name').value.trim() || 'Team A';
+      const tBName = document.getElementById('setupTeam2Name').value.trim() || 'Team B';
       const overs = parseInt(document.getElementById('setupMaxOvers').value) || 10;
       const pin = document.getElementById('setupScorerPin').value.trim() || '1234';
       const straightUmp = document.getElementById('setupStraightUmpire').value.trim();
       const legUmp = document.getElementById('setupLegUmpire').value.trim();
 
-      const t1Roster = document.getElementById('setupT1Roster').value.split('\n').map(s => s.trim()).filter(Boolean);
-      const t2Roster = document.getElementById('setupT2Roster').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const tARoster = document.getElementById('setupT1Roster').value.split('
+').map(s => s.trim()).filter(Boolean);
+      const tBRoster = document.getElementById('setupT2Roster').value.split('
+').map(s => s.trim()).filter(Boolean);
 
-      if (t1Roster.length < 2 || t2Roster.length < 2) {
+      if (tARoster.length < 2 || tBRoster.length < 2) {
         alert("Each team needs at least 2 players!");
         return;
       }
@@ -2714,12 +3027,20 @@ Chahal</textarea>
         return;
       }
 
-      const t1Captain = document.getElementById('setupT1Captain').value || t1Roster[0];
-      const t2Captain = document.getElementById('setupT2Captain').value || t2Roster[0];
+      const tACaptain = document.getElementById('setupT1Captain').value || tARoster[0];
+      const tBCaptain = document.getElementById('setupT2Captain').value || tBRoster[0];
+
+      const batFirstObj = (battingFirstChoice === 1)
+        ? { name: tAName, roster: tARoster, captain: tACaptain }
+        : { name: tBName, roster: tBRoster, captain: tBCaptain };
+
+      const bowlFirstObj = (battingFirstChoice === 1)
+        ? { name: tBName, roster: tBRoster, captain: tBCaptain }
+        : { name: tAName, roster: tARoster, captain: tACaptain };
 
       state.matchId = 'match_' + Date.now();
-      state.team1 = { name: t1Name, roster: t1Roster, captain: t1Captain };
-      state.team2 = { name: t2Name, roster: t2Roster, captain: t2Captain };
+      state.team1 = batFirstObj;
+      state.team2 = bowlFirstObj;
       state.umpires = { straight: straightUmp, leg: legUmp };
       state.maxOvers = overs;
       state.scorerPin = pin;
@@ -2729,8 +3050,8 @@ Chahal</textarea>
       state.historyStack = [];
       state.superOver = { isActive: false, currentInning: 1, wicketLimit: 2, enable3BallSwap: true, resultText: null, innings: [] };
       state.innings = [
-        createNewInningObject(t1Name, t2Name),
-        createNewInningObject(t2Name, t1Name)
+        createNewInningObject(batFirstObj.name, bowlFirstObj.name),
+        createNewInningObject(bowlFirstObj.name, batFirstObj.name)
       ];
 
       initInningStats(0, sIdx, nsIdx, bIdx);
@@ -2739,7 +3060,7 @@ Chahal</textarea>
       saveState();
       switchTab('match');
       renderAll();
-      alert("Setup applied! Match started and auto-archived.");
+      alert(`Setup applied! ${batFirstObj.name} batting first.`);
     }
 
     function computeMatchAwardsFromState(targetState) {
@@ -2927,15 +3248,42 @@ Chahal</textarea>
       if (isQuickSnapshot) {
         alert(`Live match snapshot updated at ${timeStr} in History!`);
       } else {
-        alert("Match, Awards & Umpire Credits archived to History!");
+        alert("Match, Awards, NRR & Umpire Credits archived to History!");
         renderHistory();
         switchTab('history');
       }
     }
 
+    function renderTournamentStandings(history) {
+      const container = document.getElementById('tournamentStandingsContainer');
+      const tbody = document.getElementById('tournamentStandingsBody');
+      if (!container || !tbody) return;
+
+      const standings = computeTournamentStandings(history);
+      if (standings.length === 0) {
+        container.classList.add('hidden');
+        return;
+      }
+
+      container.classList.remove('hidden');
+      tbody.innerHTML = standings.map((row, idx) => `
+        <tr class="py-1.5">
+          <td class="py-1.5 font-sans font-bold ${idx === 0 ? 'text-amber-300' : 'text-white'}">${idx + 1}. ${row.team}</td>
+          <td class="text-right text-slate-300">${row.played}</td>
+          <td class="text-right text-emerald-400 font-bold">${row.won}</td>
+          <td class="text-right text-rose-400">${row.lost}</td>
+          <td class="text-right text-slate-400">${row.tied}</td>
+          <td class="text-right font-black text-white">${row.points}</td>
+          <td class="text-right font-bold ${row.nrrNum > 0 ? 'text-emerald-400' : (row.nrrNum < 0 ? 'text-rose-400' : 'text-slate-300')}">${row.nrr}</td>
+        </tr>
+      `).join('');
+    }
+
     function renderHistory() {
       const container = document.getElementById('historyListContainer');
       const history = JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY) || '[]');
+
+      renderTournamentStandings(history);
 
       if (history.length === 0) {
         container.innerHTML = `<div class="p-4 text-center text-xs text-slate-500 bg-slate-900 rounded-xl border border-slate-800">No saved matches found.</div>`;
@@ -2946,6 +3294,9 @@ Chahal</textarea>
         const isCurrentActive = (m.id === state.matchId);
         const umpText = (m.umpires && (m.umpires.straight || m.umpires.leg))
           ? `Umpires: ${[m.umpires.straight, m.umpires.leg].filter(Boolean).join(' & ')}`
+          : '';
+        const nrrBadge = (m.nrr && m.isCompleted)
+          ? `NRR: ${m.team1Name} (${parseFloat(m.nrr.team1NRR) >= 0 ? '+' : ''}${m.nrr.team1NRR}) | ${m.team2Name} (${parseFloat(m.nrr.team2NRR) >= 0 ? '+' : ''}${m.nrr.team2NRR})`
           : '';
 
         return `
@@ -2963,6 +3314,7 @@ Chahal</textarea>
               <span>${m.team2Name}: <span class="text-emerald-400">${m.t2Score}</span></span>
             </div>
 
+            ${nrrBadge ? `<div class="text-[10px] font-mono text-emerald-300/90">📊 ${nrrBadge}</div>` : ''}
             ${umpText ? `<div class="text-[10px] text-slate-400">🙏 ${umpText}</div>` : ''}
 
             <div class="pt-2 border-t border-slate-800/80 grid grid-cols-2 gap-2">
@@ -3059,6 +3411,7 @@ Chahal</textarea>
             ? importedState.matchResultText
             : `Imported (${importedState.currentInning === 1 ? '1st' : '2nd'} Inn)`;
           const computedAwards = importedState.matchWinner ? computeMatchAwardsFromState(importedState) : null;
+          const computedNrr = importedState.matchWinner ? computeMatchNRR(importedState) : null;
 
           const newRecord = {
             id: importedState.matchId,
@@ -3073,6 +3426,7 @@ Chahal</textarea>
             isCompleted: Boolean(importedState.matchWinner),
             winner: importedState.matchWinner || "Imported",
             awards: computedAwards,
+            nrr: computedNrr,
             fullState: importedState
           };
 
@@ -3150,7 +3504,7 @@ Chahal</textarea>
         if (keypadHint) keypadHint.innerText = `Super Over Pad (3-ball auto-swap OFF)`;
       } else {
         cycleEl.innerText = `Strike: ${inn.cycleBallCount}/3 balls`;
-        if (keypadHint) keypadHint.innerText = `Scoring Pad (Strike auto-rotates every 3 legal balls)`;
+        if (keypadHint) keypadHint.innerText = `Scoring Pad (3-ball swap · ${MAX_CONSECUTIVE_BALLS}-ball max spell)`;
       }
 
       document.getElementById('ballsRemainingDisplay').innerText = `${ballsRemaining} / ${maxLegalBalls}`;
@@ -3259,7 +3613,7 @@ Chahal</textarea>
       if (striker) {
         const sName = getFormattedPlayerName(striker.name, inn.battingTeam);
         document.getElementById('strikerNameDisplay').innerText = `${sName} - ${striker.runs}* (${striker.balls}b)`;
-        document.getElementById('strikerStretch').innerText = (inSO || striker.isExemptFromLimit) ? '∞' : `${striker.stretchBalls}/12`;
+        document.getElementById('strikerStretch').innerText = (inSO || striker.isExemptFromLimit) ? '∞' : `${striker.stretchBalls}/${MAX_CONSECUTIVE_BALLS}`;
         document.getElementById('strikerRuns').innerText = striker.runs;
         document.getElementById('strikerBalls').innerText = striker.balls;
         document.getElementById('strikerFours').innerText = striker.fours;
@@ -3267,9 +3621,9 @@ Chahal</textarea>
         document.getElementById('strikerSR').innerText = striker.balls > 0 ? ((striker.runs / striker.balls) * 100).toFixed(0) : '0.0';
 
         const sPauseContainer = document.getElementById('strikerCaptainPauseContainer');
-        if (!inSO && striker.stretchBalls >= 6 && striker.stretchBalls < 12 && !striker.isExemptFromLimit && !inn.isLastManStanding && currentRole === 'scorer' && !state.matchWinner) {
+        if (!inSO && striker.stretchBalls >= 6 && striker.stretchBalls < MAX_CONSECUTIVE_BALLS && !striker.isExemptFromLimit && !inn.isLastManStanding && currentRole === 'scorer' && !state.matchWinner) {
           sPauseContainer.classList.remove('hidden');
-          document.getElementById('strikerCaptainBtnText').innerText = `📋 Captain's Call: Change Batsman (Faced ${striker.stretchBalls}/12 balls)`;
+          document.getElementById('strikerCaptainBtnText').innerText = `📋 Captain's Call: Change Batsman (Faced ${striker.stretchBalls}/${MAX_CONSECUTIVE_BALLS} balls)`;
         } else {
           sPauseContainer.classList.add('hidden');
         }
@@ -3302,16 +3656,16 @@ Chahal</textarea>
         if (swapBtn && currentRole === 'scorer') swapBtn.classList.remove('hidden');
         const nsName = getFormattedPlayerName(nonStriker.name, inn.battingTeam);
         document.getElementById('nonStrikerNameDisplay').innerText = `${nsName} - ${nonStriker.runs} (${nonStriker.balls}b)`;
-        document.getElementById('nonStrikerStretch').innerText = (inSO || nonStriker.isExemptFromLimit) ? '∞' : `${nonStriker.stretchBalls}/12`;
+        document.getElementById('nonStrikerStretch').innerText = (inSO || nonStriker.isExemptFromLimit) ? '∞' : `${nonStriker.stretchBalls}/${MAX_CONSECUTIVE_BALLS}`;
         document.getElementById('nonStrikerRuns').innerText = nonStriker.runs;
         document.getElementById('nonStrikerBalls').innerText = nonStriker.balls;
         document.getElementById('nonStrikerFours').innerText = nonStriker.fours;
         document.getElementById('nonStrikerSixes').innerText = nonStriker.sixes;
         document.getElementById('nonStrikerSR').innerText = nonStriker.balls > 0 ? ((nonStriker.runs / nonStriker.balls) * 100).toFixed(0) : '0.0';
 
-        if (!inSO && nonStriker.stretchBalls >= 6 && nonStriker.stretchBalls < 12 && !nonStriker.isExemptFromLimit && !inn.isLastManStanding && currentRole === 'scorer' && !state.matchWinner) {
+        if (!inSO && nonStriker.stretchBalls >= 6 && nonStriker.stretchBalls < MAX_CONSECUTIVE_BALLS && !nonStriker.isExemptFromLimit && !inn.isLastManStanding && currentRole === 'scorer' && !state.matchWinner) {
           nsPauseContainer.classList.remove('hidden');
-          document.getElementById('nonStrikerCaptainBtnText').innerText = `📋 Captain's Call: Change Batsman (Faced ${nonStriker.stretchBalls}/12 balls)`;
+          document.getElementById('nonStrikerCaptainBtnText').innerText = `📋 Captain's Call: Change Batsman (Faced ${nonStriker.stretchBalls}/${MAX_CONSECUTIVE_BALLS} balls)`;
         } else {
           nsPauseContainer.classList.add('hidden');
         }
@@ -3342,6 +3696,7 @@ Chahal</textarea>
 
       renderScorecardTables();
       renderSuperOverScorecard();
+      renderMatchNRR();
       renderMatchAwards();
       renderUmpireCredits();
     }
@@ -3512,53 +3867,94 @@ Chahal</textarea>
       const inn1 = state.innings[0];
       const inn2 = state.innings[1];
 
-      let text = `🏏 *WEEKEND CAGE CRICKET - OFFICIAL MATCH REPORT* 🏏\n`;
-      text += `📅 Date: ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}\n`;
-      text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n`;
+      let text = `🏏 *HSPL - HABITAT SPLENDOUR PREMIER LEAGUE* 🏏
+`;
+      text += `📅 Date: ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+`;
+      text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━
+`;
       if (state.matchResultText) {
-        text += `🏆 *RESULT: ${state.matchResultText.toUpperCase()}* 🏆\n`;
+        text += `🏆 *RESULT: ${state.matchResultText.toUpperCase()}* 🏆
+`;
       } else {
-        text += `⏳ *MATCH IN PROGRESS*\n`;
+        text += `⏳ *MATCH IN PROGRESS*
+`;
       }
-      text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+      text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+`;
 
       if (state.superOver?.isActive && state.superOver.innings?.length > 0) {
-        text += `⚡ *SUPER OVER SUMMARY:*\n`;
+        text += `⚡ *SUPER OVER SUMMARY:*
+`;
         state.superOver.innings.forEach((soInn, i) => {
           const batLine = soInn.batters.filter(b => b.hasBatted || b.balls > 0).map(b => `${b.name} ${b.runs}(${b.balls})`).join(', ');
-          text += `• *SO Inn ${i + 1} (${soInn.battingTeam}):* ${soInn.totalRuns}/${soInn.wickets} (${formatOvers(soInn.legalBalls)} ov) [${batLine}]\n`;
+          text += `• *SO Inn ${i + 1} (${soInn.battingTeam}):* ${soInn.totalRuns}/${soInn.wickets} (${formatOvers(soInn.legalBalls)} ov) [${batLine}]
+`;
         });
-        text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+        text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+`;
       }
 
       if (state.matchWinner) {
+        const nrr = computeMatchNRR(state);
+        if (nrr) {
+          const v1 = parseFloat(nrr.team1NRR);
+          const v2 = parseFloat(nrr.team2NRR);
+          text += `📊 *MATCH NET RUN RATE (NRR):*
+`;
+          text += `• *${nrr.team1Name}:* ${v1 >= 0 ? '+' : ''}${nrr.team1NRR}
+`;
+          text += `• *${nrr.team2Name}:* ${v2 >= 0 ? '+' : ''}${nrr.team2NRR}
+`;
+          text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+`;
+        }
+
         const awards = computeMatchAwards();
-        text += `🏅 *MATCH AWARDS & HIGHLIGHTS:*\n`;
+        text += `🏅 *MATCH AWARDS & HIGHLIGHTS:*
+`;
         if (awards.bestBatter) {
-          text += `• *Best Batsman:* ${awards.bestBatter.name} (${awards.bestBatter.team}) - ${awards.bestBatter.runs} runs (${awards.bestBatter.balls}b, SR ${awards.bestBatter.sr.toFixed(0)})\n`;
+          text += `• *Best Batsman:* ${awards.bestBatter.name} (${awards.bestBatter.team}) - ${awards.bestBatter.runs} runs (${awards.bestBatter.balls}b, SR ${awards.bestBatter.sr.toFixed(0)})
+`;
         }
         if (awards.bestBowler) {
           const econText = awards.bestBowler.ballsBowled > 0 ? awards.bestBowler.econ.toFixed(2) : '0.00';
-          text += `• *Best Bowler:* ${awards.bestBowler.name} (${awards.bestBowler.team}) - ${awards.bestBowler.wickets} wkts, Econ ${econText}\n`;
+          text += `• *Best Bowler:* ${awards.bestBowler.name} (${awards.bestBowler.team}) - ${awards.bestBowler.wickets} wkts, Econ ${econText}
+`;
         }
         if (awards.highestCatches) {
-          text += `• *Highest Catches:* ${awards.highestCatches.names} - ${awards.highestCatches.catches}\n`;
+          text += `• *Highest Catches:* ${awards.highestCatches.names} - ${awards.highestCatches.catches}
+`;
         }
         if (awards.mostBoundaries) {
-          text += `• *Most Boundaries (4s+6s):* ${awards.mostBoundaries.name} (${awards.mostBoundaries.team}) - ${awards.mostBoundaries.boundaries} (${awards.mostBoundaries.fours}x4s, ${awards.mostBoundaries.sixes}x6s)\n`;
+          text += `• *Most Boundaries (4s+6s):* ${awards.mostBoundaries.name} (${awards.mostBoundaries.team}) - ${awards.mostBoundaries.boundaries} (${awards.mostBoundaries.fours}x4s, ${awards.mostBoundaries.sixes}x6s)
+`;
         }
-        text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+        text += `━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+`;
       }
 
       function generateInningScorecardText(inn, innNumber) {
-        let block = `📋 *${innNumber === 1 ? '1ST' : '2ND'} INNINGS: ${inn.battingTeam.toUpperCase()}*\n`;
-        block += `Total: *${inn.totalRuns}/${inn.wickets}* in *${formatOvers(inn.legalBalls)}* Overs (CRR: ${calcRunRate(inn.totalRuns, inn.legalBalls)})\n`;
-        block += `Extras: *${inn.extras.wides + inn.extras.noballs}* (WD: ${inn.extras.wides}, NB: ${inn.extras.noballs})\n\n`;
+        let block = `📋 *${innNumber === 1 ? '1ST' : '2ND'} INNINGS: ${inn.battingTeam.toUpperCase()}*
+`;
+        block += `Total: *${inn.totalRuns}/${inn.wickets}* in *${formatOvers(inn.legalBalls)}* Overs (CRR: ${calcRunRate(inn.totalRuns, inn.legalBalls)})
+`;
+        block += `Extras: *${inn.extras.wides + inn.extras.noballs}* (WD: ${inn.extras.wides}, NB: ${inn.extras.noballs})
 
-        block += `*BATTING SCORECARD:*\n`;
-        block += `-------------------------------------------\n`;
-        block += `Batter                    R (B)  4s 6s   SR\n`;
-        block += `-------------------------------------------\n`;
+`;
+
+        block += `*BATTING SCORECARD:*
+`;
+        block += `-------------------------------------------
+`;
+        block += `Batter                    R (B)  4s 6s   SR
+`;
+        block += `-------------------------------------------
+`;
 
         const dnbList = [];
 
@@ -3580,25 +3976,37 @@ Chahal</textarea>
           else if (b.isPaused) status = `retd (${b.stretchBalls}b)`;
           else if (b.isExemptFromLimit) status = 'not out (∞)';
 
-          block += `• ${name}\n  └ ${status} | ${r} (${balls}) | 4s:${fours} 6s:${sixes} | SR: ${sr}\n`;
+          block += `• ${name}
+  └ ${status} | ${r} (${balls}) | 4s:${fours} 6s:${sixes} | SR: ${sr}
+`;
         });
 
         if (dnbList.length > 0) {
-          block += `\n*Yet to Bat (DNB):* ${dnbList.join(', ')}\n`;
+          block += `
+*Yet to Bat (DNB):* ${dnbList.join(', ')}
+`;
         }
 
         if (inn.fow && inn.fow.length > 0) {
-          block += `\n*Fall of Wickets:* ${inn.fow.map(f => `${f.wicketNum}-${f.score} (${f.batterName}, ${f.over})`).join(', ')}\n`;
+          block += `
+*Fall of Wickets:* ${inn.fow.map(f => `${f.wicketNum}-${f.score} (${f.batterName}, ${f.over})`).join(', ')}
+`;
         }
 
-        block += `\n*BOWLING FIGURES:*\n`;
-        block += `-------------------------------------------\n`;
-        block += `Bowler           O    R    W    Econ\n`;
-        block += `-------------------------------------------\n`;
+        block += `
+*BOWLING FIGURES:*
+`;
+        block += `-------------------------------------------
+`;
+        block += `Bowler           O    R    W    Econ
+`;
+        block += `-------------------------------------------
+`;
 
         const activeBowlers = inn.bowlers.filter(b => b.ballsBowled > 0);
         if (activeBowlers.length === 0) {
-          block += `No overs bowled yet.\n`;
+          block += `No overs bowled yet.
+`;
         } else {
           activeBowlers.forEach(b => {
             let name = getFormattedPlayerName(b.name, inn.bowlingTeam);
@@ -3608,11 +4016,15 @@ Chahal</textarea>
             let econ = (b.ballsBowled > 0 ? ((b.runsConceded / b.ballsBowled) * 6).toFixed(1) : '0.0').padStart(5, ' ');
             let inj = b.isInjured ? ' [Injured/Retd]' : '';
 
-            block += `• ${name}${inj}\n  └ ${ov} ov, ${r} r, ${w} w, Econ: ${econ}\n`;
+            block += `• ${name}${inj}
+  └ ${ov} ov, ${r} r, ${w} w, Econ: ${econ}
+`;
           });
         }
 
-        block += `━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
+        block += `━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+`;
         return block;
       }
 
@@ -3624,21 +4036,30 @@ Chahal</textarea>
 
       const straightUmp = state.umpires?.straight?.trim();
       const legUmp = state.umpires?.leg?.trim();
-      text += `🙏 *MATCH OFFICIALS & SPECIAL THANKS:*\n`;
-      if (straightUmp) text += `• *Straight Umpire:* ${straightUmp}\n`;
-      if (legUmp) text += `• *Leg Umpire:* ${legUmp}\n`;
+      text += `🙏 *MATCH OFFICIALS & SPECIAL THANKS:*
+`;
+      if (straightUmp) text += `• *Straight Umpire:* ${straightUmp}
+`;
+      if (legUmp) text += `• *Leg Umpire:* ${legUmp}
+`;
       if (straightUmp && legUmp) {
-        text += `_Special thanks to ${straightUmp} and ${legUmp} for regulating the game!_\n\n`;
+        text += `_Special thanks to ${straightUmp} and ${legUmp} for regulating the game!_
+
+`;
       } else if (straightUmp || legUmp) {
-        text += `_Special thanks to ${straightUmp || legUmp} for regulating the game!_\n\n`;
+        text += `_Special thanks to ${straightUmp || legUmp} for regulating the game!_
+
+`;
       } else {
-        text += `_Special thanks to our umpires for regulating the game!_\n\n`;
+        text += `_Special thanks to our umpires for regulating the game!_
+
+`;
       }
 
-      text += `_Scored pitch-side on HS Cage Cricket Web Scorer_`;
+      text += `_Scored pitch-side on HSPL Cage Cricket Web Scorer_`;
 
       navigator.clipboard.writeText(text).then(() => {
-        alert("Complete official match scorecard, Super Over & awards copied to clipboard! Paste directly into WhatsApp.");
+        alert("Complete official HSPL match scorecard, NRR & awards copied to clipboard! Paste directly into WhatsApp.");
       }).catch(err => {
         console.error("Clipboard copy failed", err);
       });
@@ -3648,7 +4069,7 @@ Chahal</textarea>
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
       const downloadAnchor = document.createElement('a');
       downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", `cricket_match_${Date.now()}.json`);
+      downloadAnchor.setAttribute("download", `hspl_match_${Date.now()}.json`);
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();
