@@ -353,12 +353,15 @@
             <h3 class="font-bold text-white text-sm" id="scorecardMatchTitle">Detailed Match Scorecard</h3>
             <p class="text-xs text-slate-400" id="scorecardSummarySubtitle">Live match figures</p>
           </div>
-          <div class="flex gap-2">
-            <button type="button" onclick="copyMatchSummary()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 shadow">
+          <div class="flex flex-wrap gap-1.5 justify-end">
+            <button type="button" onclick="downloadScorecardImage()" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black flex items-center gap-1 shadow">
+              📷 Scorecard Image
+            </button>
+            <button type="button" onclick="copyMatchSummary()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 shadow">
               📤 WhatsApp
             </button>
             <button type="button" onclick="exportMatchJSON()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700">
-              Export JSON
+              JSON
             </button>
           </div>
         </div>
@@ -814,7 +817,7 @@
 
   <!-- ================= MODALS ================= -->
 
-  <!-- SUPER OVER SETUP MODAL -->
+  <!-- SUPER OVER SETUP MODAL (Captains Pick Openers & Bowlers On The Spot; Next Batter Chosen via Dropdown if Wicket Falls) -->
   <div id="superOverSetupModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-slate-900 border border-amber-500/70 rounded-2xl w-full max-w-sm p-4 space-y-3 shadow-2xl my-auto">
       <div class="flex justify-between items-center border-b border-slate-800 pb-2">
@@ -824,6 +827,10 @@
         </div>
         <button type="button" onclick="closeSuperOverSetupModal()" class="text-slate-400 hover:text-white">✕</button>
       </div>
+
+      <p class="text-[11px] text-slate-400 leading-snug">
+        No pre-nomination needed: captains pick the 2 opening batters and bowler below. If a wicket falls, pick any teammate from the squad dropdown on the spot.
+      </p>
 
       <div class="space-y-2.5 text-xs">
         <div>
@@ -849,45 +856,37 @@
         </div>
 
         <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
-          <span class="text-[11px] font-black text-emerald-400 uppercase tracking-wider block" id="soBat1TeamLabel">1st Innings Batting Squad (3 Batters)</span>
-          <div class="grid grid-cols-3 gap-1.5">
+          <span class="text-[11px] font-black text-emerald-400 uppercase tracking-wider block" id="soBat1TeamLabel">1st Innings Openers & Bowler</span>
+          <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="text-[10px] text-slate-400 block">Striker*</label>
+              <label class="text-[10px] text-slate-400 block mb-0.5">Striker*</label>
               <select id="soBat1Opener1" class="w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-[11px] text-white font-semibold"></select>
             </div>
             <div>
-              <label class="text-[10px] text-slate-400 block">Non-Striker</label>
+              <label class="text-[10px] text-slate-400 block mb-0.5">Non-Striker</label>
               <select id="soBat1Opener2" class="w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-[11px] text-white font-semibold"></select>
-            </div>
-            <div>
-              <label class="text-[10px] text-slate-400 block">3rd Batter</label>
-              <select id="soBat1Reserve" class="w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-[11px] text-white font-semibold"></select>
             </div>
           </div>
           <div>
-            <label class="text-[10px] text-amber-300 block">Bowler (<span id="soBowl1TeamName">--</span>):</label>
+            <label class="text-[10px] text-amber-300 block mb-0.5">Bowler (<span id="soBowl1TeamName">--</span>):</label>
             <select id="soBowl1Select" class="w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-[11px] text-amber-300 font-semibold"></select>
           </div>
         </div>
 
         <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
-          <span class="text-[11px] font-black text-sky-400 uppercase tracking-wider block" id="soBat2TeamLabel">2nd Innings Batting Squad (3 Batters)</span>
-          <div class="grid grid-cols-3 gap-1.5">
+          <span class="text-[11px] font-black text-sky-400 uppercase tracking-wider block" id="soBat2TeamLabel">2nd Innings Openers & Bowler</span>
+          <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="text-[10px] text-slate-400 block">Striker*</label>
+              <label class="text-[10px] text-slate-400 block mb-0.5">Striker*</label>
               <select id="soBat2Opener1" class="w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-[11px] text-white font-semibold"></select>
             </div>
             <div>
-              <label class="text-[10px] text-slate-400 block">Non-Striker</label>
+              <label class="text-[10px] text-slate-400 block mb-0.5">Non-Striker</label>
               <select id="soBat2Opener2" class="w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-[11px] text-white font-semibold"></select>
-            </div>
-            <div>
-              <label class="text-[10px] text-slate-400 block">3rd Batter</label>
-              <select id="soBat2Reserve" class="w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-[11px] text-white font-semibold"></select>
             </div>
           </div>
           <div>
-            <label class="text-[10px] text-amber-300 block">Bowler (<span id="soBowl2TeamName">--</span>):</label>
+            <label class="text-[10px] text-amber-300 block mb-0.5">Bowler (<span id="soBowl2TeamName">--</span>):</label>
             <select id="soBowl2Select" class="w-full bg-slate-800 border border-slate-700 rounded p-1.5 text-[11px] text-amber-300 font-semibold"></select>
           </div>
         </div>
@@ -1168,8 +1167,8 @@
 
   <!-- JAVASCRIPT ENGINE -->
   <script>
-    const MATCH_STORAGE_KEY = 'hs_cricket_match_v50_inspected_patched';
-    const HISTORY_STORAGE_KEY = 'hs_cricket_history_v50_inspected_patched';
+    const MATCH_STORAGE_KEY = 'hs_cricket_match_v51_so_on_demand_pick';
+    const HISTORY_STORAGE_KEY = 'hs_cricket_history_v51_so_on_demand_pick';
     const MAX_CONSECUTIVE_BALLS = 9;
 
     const HSPL_LEAGUE_LOGO = "data:image/webp;base64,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";
@@ -1893,9 +1892,9 @@
       const bat1Team = (order === 't2_first') ? state.team2 : state.team1;
       const bat2Team = (order === 't2_first') ? state.team1 : state.team2;
 
-      document.getElementById('soBat1TeamLabel').innerText = `${bat1Team.name} Batting (3 Batters)`;
+      document.getElementById('soBat1TeamLabel').innerText = `${bat1Team.name} Batting (Pick Openers)`;
       document.getElementById('soBowl1TeamName').innerText = bat2Team.name;
-      document.getElementById('soBat2TeamLabel').innerText = `${bat2Team.name} Batting (3 Batters)`;
+      document.getElementById('soBat2TeamLabel').innerText = `${bat2Team.name} Batting (Pick Openers)`;
       document.getElementById('soBowl2TeamName').innerText = bat1Team.name;
 
       const mainInn1 = state.innings[0];
@@ -1907,7 +1906,6 @@
 
       document.getElementById('soBat1Opener1').innerHTML = bat1Team.roster.map((n, i) => `<option value="${i}" ${i === 0 ? 'selected' : ''}>${getFormattedPlayerName(n, bat1Team.name)}</option>`).join('');
       document.getElementById('soBat1Opener2').innerHTML = bat1Team.roster.map((n, i) => `<option value="${i}" ${i === 1 ? 'selected' : ''}>${getFormattedPlayerName(n, bat1Team.name)}</option>`).join('');
-      document.getElementById('soBat1Reserve').innerHTML = bat1Team.roster.map((n, i) => `<option value="${i}" ${i === Math.min(2, bat1Team.roster.length - 1) ? 'selected' : ''}>${getFormattedPlayerName(n, bat1Team.name)}</option>`).join('');
 
       const fitBowl1 = bat2Team.roster.map((n, i) => ({ name: n, idx: i })).filter(p => !injuredNames.has(p.name));
       const listBowl1 = fitBowl1.length > 0 ? fitBowl1 : bat2Team.roster.map((n, i) => ({ name: n, idx: i }));
@@ -1915,7 +1913,6 @@
 
       document.getElementById('soBat2Opener1').innerHTML = bat2Team.roster.map((n, i) => `<option value="${i}" ${i === 0 ? 'selected' : ''}>${getFormattedPlayerName(n, bat2Team.name)}</option>`).join('');
       document.getElementById('soBat2Opener2').innerHTML = bat2Team.roster.map((n, i) => `<option value="${i}" ${i === 1 ? 'selected' : ''}>${getFormattedPlayerName(n, bat2Team.name)}</option>`).join('');
-      document.getElementById('soBat2Reserve').innerHTML = bat2Team.roster.map((n, i) => `<option value="${i}" ${i === Math.min(2, bat2Team.roster.length - 1) ? 'selected' : ''}>${getFormattedPlayerName(n, bat2Team.name)}</option>`).join('');
 
       const fitBowl2 = bat1Team.roster.map((n, i) => ({ name: n, idx: i })).filter(p => !injuredNames.has(p.name));
       const listBowl2 = fitBowl2.length > 0 ? fitBowl2 : bat1Team.roster.map((n, i) => ({ name: n, idx: i }));
@@ -1932,40 +1929,38 @@
 
       const b1_o1 = parseInt(document.getElementById('soBat1Opener1').value);
       const b1_o2 = parseInt(document.getElementById('soBat1Opener2').value);
-      const b1_res = parseInt(document.getElementById('soBat1Reserve').value);
       const bw1_idx = parseInt(document.getElementById('soBowl1Select').value);
 
       const b2_o1 = parseInt(document.getElementById('soBat2Opener1').value);
       const b2_o2 = parseInt(document.getElementById('soBat2Opener2').value);
-      const b2_res = parseInt(document.getElementById('soBat2Reserve').value);
       const bw2_idx = parseInt(document.getElementById('soBowl2Select').value);
 
-      if (b1_o1 === b1_o2 || (bat1Team.roster.length >= 3 && (b1_o1 === b1_res || b1_o2 === b1_res))) {
-        alert(`Please select 3 distinct batters for ${bat1Team.name}'s Super Over!`);
+      if (b1_o1 === b1_o2) {
+        alert(`Striker and Non-Striker cannot be the same player for ${bat1Team.name}!`);
         return;
       }
-      if (b2_o1 === b2_o2 || (bat2Team.roster.length >= 3 && (b2_o1 === b2_res || b2_o2 === b2_res))) {
-        alert(`Please select 3 distinct batters for ${bat2Team.name}'s Super Over!`);
+      if (b2_o1 === b2_o2) {
+        alert(`Striker and Non-Striker cannot be the same player for ${bat2Team.name}!`);
         return;
       }
 
       recordStateForUndo();
 
-      const buildSOInning = (batTeam, bowlTeam, o1Idx, o2Idx, resIdx, bwIdx) => {
+      // Load the full team roster into Super Over batters so captains can pick ANY incoming batter from the dropdown on the spot
+      const buildSOInning = (batTeam, bowlTeam, o1Idx, o2Idx, bwIdx) => {
         const inn = createNewInningObject(batTeam.name, bowlTeam.name);
-        const nominatedIndices = Array.from(new Set([o1Idx, o2Idx, resIdx]));
-        inn.batters = nominatedIndices.map((rosterIdx, i) => ({
-          name: batTeam.roster[rosterIdx],
+        inn.batters = batTeam.roster.map((name, i) => ({
+          name: name,
           runs: 0, balls: 0, fours: 0, sixes: 0, stretchBalls: 0,
           isOut: false, isPaused: false, isExemptFromLimit: true, isRetiredHurt: false,
           dismissalText: 'not out', caughtBy: null,
-          hasBatted: (i === 0 || i === 1)
+          hasBatted: (i === o1Idx || i === o2Idx)
         }));
         inn.bowlers = bowlTeam.roster.map(name => ({
           name: name, ballsBowled: 0, runsConceded: 0, wickets: 0, maidens: 0, isInjured: false
         }));
-        inn.strikerIndex = 0;
-        inn.nonStrikerIndex = 1;
+        inn.strikerIndex = o1Idx;
+        inn.nonStrikerIndex = o2Idx;
         inn.currentBowlerIndex = bwIdx;
         return inn;
       };
@@ -1979,8 +1974,8 @@
         enable3BallSwap: enable3BallSwap,
         resultText: null,
         innings: [
-          buildSOInning(bat1Team, bat2Team, b1_o1, b1_o2, b1_res, bw1_idx),
-          buildSOInning(bat2Team, bat1Team, b2_o1, b2_o2, b2_res, bw2_idx)
+          buildSOInning(bat1Team, bat2Team, b1_o1, b1_o2, bw1_idx),
+          buildSOInning(bat2Team, bat1Team, b2_o1, b2_o2, bw2_idx)
         ]
       };
 
@@ -2422,7 +2417,7 @@
         available.forEach(b => {
           const opt = document.createElement('option');
           opt.value = b.originalIndex;
-          const tag = isSuperOverActive() ? ' (3rd Batter)' : (b.isExemptFromLimit ? ' (∞ Unlimited)' : (b.isPaused ? ` (Resumes at ${b.stretchBalls}/${MAX_CONSECUTIVE_BALLS}b)` : ' (Fresh - <6b)'));
+          const tag = isSuperOverActive() ? ' (Available)' : (b.isExemptFromLimit ? ' (∞ Unlimited)' : (b.isPaused ? ` (Resumes at ${b.stretchBalls}/${MAX_CONSECUTIVE_BALLS}b)` : ' (Fresh - <6b)'));
           opt.innerText = `${getFormattedPlayerName(b.name, inn.battingTeam)}${tag}`;
           nextSelect.appendChild(opt);
         });
@@ -4152,6 +4147,178 @@
       }).catch(err => {
         console.error("Clipboard copy failed", err);
       });
+    }
+
+
+    async function downloadScorecardImage() {
+      const inn1 = state.innings[0];
+      const inn2 = state.innings[1];
+      const W = 900;
+      const H = (state.currentInning === 2 || inn2.legalBalls > 0 || state.matchWinner) ? 1480 : 960;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, W, H);
+
+      const roundRect = (x, y, w, h, r, fill, stroke = null) => {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      };
+
+      const loadImg = (src) => new Promise(res => {
+        if (!src) return res(null);
+        const im = new Image();
+        im.onload = () => res(im);
+        im.onerror = () => res(null);
+        im.src = src;
+      });
+
+      const [lgImg, t1Img, t2Img] = await Promise.all([
+        loadImg(HSPL_LEAGUE_LOGO),
+        loadImg(getTeamLogo(inn1.battingTeam)),
+        loadImg(getTeamLogo(inn2.battingTeam))
+      ]);
+
+      roundRect(24, 20, W - 48, 96, 18, '#0f172a', '#10b981');
+      if (lgImg) ctx.drawImage(lgImg, 40, 32, 72, 72);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillText('HSPL — HABITAT SPLENDOUR PREMIER LEAGUE', 128, 62);
+      ctx.fillStyle = '#34d399';
+      ctx.font = 'bold 17px sans-serif';
+      ctx.fillText('OFFICIAL MATCH SCORECARD & ANALYTICS', 128, 92);
+
+      roundRect(24, 132, W - 48, 132, 18, '#111827', '#334155');
+      if (t1Img) ctx.drawImage(t1Img, 44, 152, 88, 88);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.fillText(inn1.battingTeam, 148, 184);
+      ctx.fillStyle = '#34d399';
+      ctx.font = 'bold 30px monospace';
+      ctx.fillText(`${inn1.totalRuns}/${inn1.wickets} (${formatOvers(inn1.legalBalls)})`, 148, 224);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.fillText('VS', W / 2 - 16, 204);
+
+      if (t2Img) ctx.drawImage(t2Img, W - 132, 152, 88, 88);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.fillText(inn2.battingTeam, W - 148, 184);
+      ctx.fillStyle = '#34d399';
+      ctx.font = 'bold 30px monospace';
+      ctx.fillText(`${inn2.totalRuns}/${inn2.wickets} (${formatOvers(inn2.legalBalls)})`, W - 148, 224);
+      ctx.textAlign = 'left';
+
+      roundRect(24, 278, W - 48, 48, 12, '#f59e0b');
+      ctx.fillStyle = '#090d16';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(state.matchResultText ? `🏆 ${state.matchResultText.toUpperCase()}` : '⏳ MATCH IN PROGRESS', W / 2, 309);
+      ctx.textAlign = 'left';
+
+      const drawInningCard = (inn, idx, topY) => {
+        const cardH = 470;
+        roundRect(24, topY, W - 48, cardH, 16, '#0f172a', '#1e293b');
+        ctx.fillStyle = '#34d399';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText(`${idx === 1 ? '1ST' : '2ND'} INNINGS: ${inn.battingTeam.toUpperCase()}  —  ${inn.totalRuns}/${inn.wickets} (${formatOvers(inn.legalBalls)} ov)`, 42, topY + 32);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillText('BATTER', 42, topY + 64);
+        ctx.fillText('R', 530, topY + 64);
+        ctx.fillText('B', 600, topY + 64);
+        ctx.fillText('4s', 670, topY + 64);
+        ctx.fillText('6s', 735, topY + 64);
+        ctx.fillText('SR', 805, topY + 64);
+
+        let ry = topY + 90;
+        inn.batters.slice(0, 8).forEach(b => {
+          const status = b.isOut ? b.dismissalText : (b.isPaused ? `retd (${b.stretchBalls}b)` : (b.isExemptFromLimit ? 'not out (∞)' : 'not out'));
+          const name = `${getFormattedPlayerName(b.name, inn.battingTeam)} (${status})`;
+          ctx.fillStyle = b.isOut ? '#94a3b8' : '#e2e8f0';
+          ctx.font = '14px sans-serif';
+          ctx.fillText(name.slice(0, 46), 42, ry);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 14px monospace';
+          ctx.fillText(String(b.runs), 528, ry);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillText(String(b.balls), 598, ry);
+          ctx.fillText(String(b.fours), 670, ry);
+          ctx.fillText(String(b.sixes), 735, ry);
+          ctx.fillStyle = '#34d399';
+          ctx.fillText(b.balls > 0 ? ((b.runs / b.balls) * 100).toFixed(0) : '0', 802, ry);
+          ry += 25;
+        });
+
+        ry += 10;
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillText('BOWLER', 42, ry);
+        ctx.fillText('O', 530, ry);
+        ctx.fillText('R', 615, ry);
+        ctx.fillText('W', 700, ry);
+        ctx.fillText('ECON', 790, ry);
+        ry += 24;
+
+        inn.bowlers.filter(bw => bw.ballsBowled > 0).slice(0, 5).forEach(bw => {
+          const note = bw.isInjured ? ' [Injured/Retd]' : '';
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '14px sans-serif';
+          ctx.fillText(`${getFormattedPlayerName(bw.name, inn.bowlingTeam)}${note}`, 42, ry);
+          ctx.font = 'bold 14px monospace';
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillText(formatOvers(bw.ballsBowled), 525, ry);
+          ctx.fillText(String(bw.runsConceded), 613, ry);
+          ctx.fillStyle = '#34d399';
+          ctx.fillText(String(bw.wickets), 698, ry);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillText(bw.ballsBowled > 0 ? ((bw.runsConceded / bw.ballsBowled) * 6).toFixed(1) : '0.0', 790, ry);
+          ry += 23;
+        });
+      };
+
+      drawInningCard(inn1, 1, 342);
+      if (H > 1000) drawInningCard(inn2, 2, 828);
+
+      const footY = H - 62;
+      roundRect(24, footY, W - 48, 42, 12, '#0f172a', '#334155');
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '13px sans-serif';
+      const u1 = state.umpires?.straight?.trim() || 'TBD';
+      const u2 = state.umpires?.leg?.trim() || 'TBD';
+      ctx.fillText(`Officials: Straight Umpire ${u1} | Leg Umpire ${u2}  •  Scored on HSPL Cage Cricket Scorer`, 42, footY + 26);
+
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const file = new File([blob], `HSPL_Scorecard_${Date.now()}.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: 'HSPL Match Scorecard' });
+            return;
+          } catch (e) {}
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = file.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }, 'image/png');
     }
 
     function exportMatchJSON() {
