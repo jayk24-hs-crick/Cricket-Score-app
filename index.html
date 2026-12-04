@@ -367,6 +367,9 @@
             <p class="text-xs text-slate-400" id="scorecardSummarySubtitle">Live match figures</p>
           </div>
           <div class="flex flex-wrap gap-1.5 justify-end">
+            <button id="superUserEditScorecardBtn" type="button" onclick="openSuperUserTallyModal()" class="hidden px-2.5 py-1.5 rounded-lg bg-amber-950/90 hover:bg-amber-900 text-amber-300 border border-amber-400/60 text-xs font-black flex items-center gap-1 shadow">
+              🛡️ Super User Tally
+            </button>
             <button type="button" onclick="downloadScorecardImage()" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black flex items-center gap-1 shadow">
               📷 Scorecard Image
             </button>
@@ -1191,7 +1194,7 @@
   </div>
 
 
-  <!-- AWARD / PENALTY MODAL (Supports Runs +/- AND Yellow/Red Card Rule C1) -->
+  <!-- AWARD / PENALTY MODAL (Supports Runs +/- AND Yellow/Red Card with Dropdowns) -->
   <div id="awardPenaltyModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-slate-900 border border-sky-400/70 rounded-2xl w-full max-w-sm p-4 space-y-3 shadow-2xl my-auto">
       <div class="flex justify-between items-center border-b border-slate-800 pb-2">
@@ -1207,7 +1210,7 @@
           <label class="text-slate-400 block mb-1">1. Type:</label>
           <select id="apModeSelect" onchange="toggleAwardPenaltyModeUI()" class="w-full bg-slate-800 border border-sky-500/50 rounded-lg p-2 text-sky-300 font-bold">
             <option value="runs">Runs Adjustment (+ / -)</option>
-            <option value="card">🟨🟥 Yellow / Red Card (Rule C1)</option>
+            <option value="card">🟨🟥 Yellow / Red Card</option>
           </select>
         </div>
 
@@ -1232,20 +1235,36 @@
           </div>
         </div>
 
-        <!-- Yellow / Red Card Controls (Rule C1) -->
+        <!-- Yellow / Red Card Dropdown Controls -->
         <div id="apCardControls" class="hidden space-y-2">
-          <div>
-            <label class="text-slate-400 block mb-1">3. Player Receiving Card:</label>
-            <select id="apCardPlayerSelect" onchange="updateAwardPenaltyPreview()" class="w-full bg-slate-800 border border-yellow-500/50 rounded-lg p-2 text-yellow-300 font-semibold"></select>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-slate-400 block mb-1">3. Card Dropdown:</label>
+              <select id="apCardChoiceSelect" onchange="updateAwardPenaltyPreview()" class="w-full bg-slate-800 border border-yellow-500/50 rounded-lg p-2 text-yellow-300 font-bold">
+                <option value="auto">Auto (Rule C1 Escalation)</option>
+                <option value="yellow">🟨 Yellow Card (Warning)</option>
+                <option value="red">🟨🟥 Red Card (Sit Out)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-slate-400 block mb-1">4. Player:</label>
+              <select id="apCardPlayerSelect" onchange="updateAwardPenaltyPreview()" class="w-full bg-slate-800 border border-yellow-500/50 rounded-lg p-2 text-white font-semibold"></select>
+            </div>
           </div>
-          <div class="p-2 rounded-lg bg-slate-950/90 border border-slate-800 text-[10px] text-slate-400 leading-snug">
-            Rule C1: 1st warning = 🟨 Yellow (0 runs) · 2nd warning diff player = 🟨 Yellow + 5 runs · 2nd warning same player = 🟨🟥 Red (sit out rest of match).
+          <div>
+            <label class="text-slate-400 block mb-1">5. Run Penalty with Card:</label>
+            <select id="apCardPenaltyRunsSelect" onchange="updateAwardPenaltyPreview()" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-slate-200 font-semibold">
+              <option value="auto">Auto (0 runs 1st / +5 diff player)</option>
+              <option value="0">0 Runs (Card Only)</option>
+              <option value="5_opp">+5 Runs to Opponent</option>
+              <option value="-5_team">-5 Runs from Chosen Team</option>
+            </select>
           </div>
         </div>
 
         <div>
           <label class="text-slate-400 block mb-1">Reason:</label>
-          <input type="text" id="apReasonInput" placeholder="e.g., Late arrival, arguing with umpire, bonus runs..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white">
+          <input type="text" id="apReasonInput" placeholder="e.g., Late arrival, arguing with umpire, manual tally adjustment..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white">
         </div>
 
         <div id="apPreviewBox" class="p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-500/50 text-emerald-200 text-[11px] font-bold">
@@ -1262,10 +1281,69 @@
     </div>
   </div>
 
+  <!-- SUPER USER POST-INNINGS / POST-MATCH TALLY & RUN ADJUSTMENT MODAL -->
+  <div id="superUserTallyModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-amber-400/80 rounded-2xl w-full max-w-sm p-4 space-y-3 shadow-2xl my-auto">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+        <div class="flex items-center gap-1.5">
+          <span class="text-lg">🛡️</span>
+          <h3 class="font-black text-amber-300 text-sm">Super User Tally & Score Adjustment</h3>
+        </div>
+        <button type="button" onclick="closeSuperUserTallyModal()" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <p class="text-[11px] text-slate-400 leading-snug">
+        Reconcile manual scoring tallies after an innings or at match end before generating the final scorecard. Add or subtract runs on either side and recompute match result, NRR & awards.
+      </p>
+
+      <div class="space-y-2.5 text-xs">
+        <div>
+          <label class="text-slate-400 block mb-1">Select Innings / Side to Tally & Adjust:</label>
+          <select id="suTallySideSelect" onchange="syncSuperUserTallyInputs()" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white font-semibold"></select>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between font-mono">
+          <span class="text-slate-400 text-[11px]">Current Score:</span>
+          <span class="text-sm font-black text-emerald-400" id="suCurrentSideScore">--</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-slate-400 block mb-1">Action (+ / -):</label>
+            <select id="suTallySignSelect" onchange="updateSuperUserTallyPreview()" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-amber-300 font-bold">
+              <option value="add">+ Add Runs</option>
+              <option value="sub">- Subtract Runs</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-slate-400 block mb-1">Runs to Adjust:</label>
+            <input type="number" id="suTallyRunsInput" min="1" max="100" value="1" oninput="updateSuperUserTallyPreview()" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white font-mono font-bold text-center">
+          </div>
+        </div>
+
+        <div>
+          <label class="text-slate-400 block mb-1">Tally / Correction Note:</label>
+          <input type="text" id="suTallyReasonInput" placeholder="e.g., Manual sheet tally correction, missed boundary..." class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white">
+        </div>
+
+        <div id="suTallyPreviewBox" class="p-2.5 rounded-xl bg-amber-950/50 border border-amber-500/50 text-amber-200 text-[11px] font-bold">
+          Preview: --
+        </div>
+      </div>
+
+      <div class="pt-1 flex gap-2">
+        <button type="button" onclick="closeSuperUserTallyModal()" class="w-1/3 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">Cancel</button>
+        <button type="button" onclick="confirmSuperUserTally()" class="w-2/3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow-lg">
+          Save & Recalculate
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- JAVASCRIPT ENGINE -->
   <script>
-    const MATCH_STORAGE_KEY = 'hs_cricket_match_v55_ap_with_cards';
-    const HISTORY_STORAGE_KEY = 'hs_cricket_history_v55_ap_with_cards';
+    const MATCH_STORAGE_KEY = 'hs_cricket_match_v56_super_user_tally';
+    const HISTORY_STORAGE_KEY = 'hs_cricket_history_v56_super_user_tally';
     const MAX_CONSECUTIVE_BALLS = 9;
 
     const HSPL_LEAGUE_LOGO = "data:image/webp;base64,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";
@@ -1822,6 +1900,7 @@
       document.getElementById('chooseBatterModal').classList.add('hidden');
       document.getElementById('superOverSetupModal').classList.add('hidden');
       document.getElementById('awardPenaltyModal').classList.add('hidden');
+      document.getElementById('superUserTallyModal').classList.add('hidden');
 
       const previous = state.historyStack.pop();
       state.innings = previous.innings;
@@ -3431,7 +3510,7 @@
     }
 
 
-    // ================= AWARD / PENALTY (RUNS + YELLOW/RED CARDS) ENGINE =================
+    // ================= AWARD / PENALTY (RUNS + YELLOW/RED CARD DROPDOWNS) ENGINE =================
     function openAwardPenaltyModal() {
       if (currentRole !== 'scorer') {
         alert("Unlock Scorer Mode with PIN first.");
@@ -3446,6 +3525,8 @@
       document.getElementById('apModeSelect').value = 'runs';
       document.getElementById('apSignSelect').value = 'add';
       document.getElementById('apRunsInput').value = '5';
+      if (document.getElementById('apCardChoiceSelect')) document.getElementById('apCardChoiceSelect').value = 'auto';
+      if (document.getElementById('apCardPenaltyRunsSelect')) document.getElementById('apCardPenaltyRunsSelect').value = 'auto';
       document.getElementById('apReasonInput').value = '';
       populateAwardPenaltyCardPlayers();
       toggleAwardPenaltyModeUI();
@@ -3491,16 +3572,46 @@
       updateAwardPenaltyPreview();
     }
 
-    function evaluateRuleCCard(teamName, playerName) {
+    function resolveCardDecision(teamName, playerName, cardChoice, penRunsChoice) {
       const teamCards = (state.adjustments || []).filter(a => a.kind === 'card' && a.team === teamName);
       const playerCards = teamCards.filter(a => a.player === playerName);
-      if (teamCards.length === 0) {
-        return { cardType: 'YELLOW', runsDelta: 0, sitOut: false, summary: '🟨 Yellow Card (1st team warning — 0 runs)' };
+
+      let cardType = 'YELLOW';
+      let sitOut = false;
+      if (cardChoice === 'red') {
+        cardType = 'RED';
+        sitOut = true;
+      } else if (cardChoice === 'yellow') {
+        cardType = 'YELLOW';
+        sitOut = false;
+      } else {
+        if (teamCards.length === 0) {
+          cardType = 'YELLOW';
+          sitOut = false;
+        } else if (playerCards.length >= 1) {
+          cardType = 'RED';
+          sitOut = true;
+        } else {
+          cardType = 'YELLOW';
+          sitOut = false;
+        }
       }
-      if (playerCards.length >= 1) {
-        return { cardType: 'RED', runsDelta: 0, sitOut: true, summary: `🟨🟥 Red Card (2nd warning to ${playerName} — sit out rest of match)` };
+
+      let runsDelta = 0;
+      if (penRunsChoice === '5_opp') {
+        runsDelta = 5;
+      } else if (penRunsChoice === '-5_team') {
+        runsDelta = -5;
+      } else if (penRunsChoice === '0') {
+        runsDelta = 0;
+      } else {
+        // 'auto' per Rule C1: 2nd+ warning to a different player on the team adds 5 runs to opponent
+        if (cardType !== 'RED' && teamCards.length >= 1 && playerCards.length === 0) {
+          runsDelta = 5;
+        }
       }
-      return { cardType: 'YELLOW_PENALTY', runsDelta: 5, sitOut: false, summary: '🟨 Yellow Card + 5-Run Penalty (2nd+ warning diff player)' };
+
+      return { cardType, runsDelta, sitOut };
     }
 
     function updateAwardPenaltyPreview() {
@@ -3514,15 +3625,22 @@
 
       if (mode === 'card') {
         const playerName = document.getElementById('apCardPlayerSelect').value;
-        const ev = evaluateRuleCCard(teamName, playerName);
-        if (ev.cardType === 'RED') {
+        const cardChoice = document.getElementById('apCardChoiceSelect').value;
+        const penChoice = document.getElementById('apCardPenaltyRunsSelect').value;
+        const dec = resolveCardDecision(teamName, playerName, cardChoice, penChoice);
+        const oppName = (role === 'batting') ? inn.bowlingTeam : inn.battingTeam;
+        const runPart = dec.runsDelta > 0
+          ? ` · +${dec.runsDelta} runs to ${oppName}`
+          : (dec.runsDelta < 0 ? ` · ${dec.runsDelta} runs from ${teamName}` : ' · 0 runs');
+        const sitPart = dec.sitOut ? ' · Sit out rest of match' : '';
+
+        if (dec.cardType === 'RED') {
           box.className = "p-2.5 rounded-xl bg-rose-950/70 border border-rose-500/60 text-rose-200 text-[11px] font-bold";
-        } else if (ev.runsDelta > 0) {
-          box.className = "p-2.5 rounded-xl bg-amber-950/70 border border-amber-500/60 text-amber-200 text-[11px] font-bold";
+          box.innerText = `🟨🟥 Red Card · ${playerName} (${teamName})${runPart}${sitPart}`;
         } else {
           box.className = "p-2.5 rounded-xl bg-yellow-950/50 border border-yellow-500/50 text-yellow-200 text-[11px] font-bold";
+          box.innerText = `🟨 Yellow Card · ${playerName} (${teamName})${runPart}${sitPart}`;
         }
-        box.innerText = `${ev.summary} · ${teamName} (${roleLabel})`;
         return;
       }
 
@@ -3549,25 +3667,40 @@
 
       if (mode === 'card') {
         const playerName = document.getElementById('apCardPlayerSelect').value;
+        const cardChoice = document.getElementById('apCardChoiceSelect').value;
+        const penChoice = document.getElementById('apCardPenaltyRunsSelect').value;
         if (!playerName) return;
+
         recordStateForUndo();
         if (!Array.isArray(state.adjustments)) state.adjustments = [];
 
-        const ev = evaluateRuleCCard(teamName, playerName);
-        let signedDelta = 0;
-        if (ev.runsDelta > 0) {
+        const dec = resolveCardDecision(teamName, playerName, cardChoice, penChoice);
+        let appliedDelta = 0;
+
+        if (dec.runsDelta > 0) {
           if (role === 'bowling') {
-            inn.totalRuns += ev.runsDelta;
-            inn.partnershipRuns = (inn.partnershipRuns || 0) + ev.runsDelta;
-            signedDelta = ev.runsDelta;
+            inn.totalRuns += dec.runsDelta;
+            inn.partnershipRuns = (inn.partnershipRuns || 0) + dec.runsDelta;
+            appliedDelta = dec.runsDelta;
           } else {
-            inn.totalRuns -= ev.runsDelta;
-            inn.partnershipRuns = (inn.partnershipRuns || 0) - ev.runsDelta;
-            signedDelta = -ev.runsDelta;
+            inn.totalRuns -= dec.runsDelta;
+            inn.partnershipRuns = (inn.partnershipRuns || 0) - dec.runsDelta;
+            appliedDelta = -dec.runsDelta;
+          }
+        } else if (dec.runsDelta < 0) {
+          const targetInn = isSuperOverActive()
+            ? state.superOver.innings.find(x => x.battingTeam === teamName)
+            : state.innings.find(x => x.battingTeam === teamName);
+          if (targetInn) {
+            targetInn.totalRuns += dec.runsDelta;
+            if (targetInn === inn) {
+              targetInn.partnershipRuns = (targetInn.partnershipRuns || 0) + dec.runsDelta;
+            }
+            appliedDelta = dec.runsDelta;
           }
         }
 
-        if (ev.sitOut) {
+        if (dec.sitOut) {
           state.innings.forEach(inObj => {
             (inObj.bowlers || []).forEach(bw => {
               if (bw.name === playerName && inObj.bowlingTeam === teamName) {
@@ -3577,26 +3710,26 @@
           });
         }
 
-        const isPenaltyCard = (ev.cardType === 'RED' || signedDelta !== 0);
-        const typeLabel = isPenaltyCard ? 'Penalty' : 'Award';
-        const badgeText = ev.cardType === 'RED'
-          ? `Red Card · ${playerName} (Sit Out)`
-          : (signedDelta !== 0 ? `Yellow Card (${signedDelta > 0 ? '+' : ''}${signedDelta} runs) · ${playerName}` : `Yellow Card (Warning) · ${playerName}`);
+        const isPenalty = (dec.cardType === 'RED' || appliedDelta !== 0);
+        const typeLabel = isPenalty ? 'Penalty' : 'Award';
+        const runSuffix = appliedDelta !== 0 ? ` (${appliedDelta > 0 ? '+' : ''}${appliedDelta} runs)` : '';
+        const sitSuffix = dec.sitOut ? ' · Sit Out' : '';
+        const badgeText = `${dec.cardType === 'RED' ? 'Red Card' : 'Yellow Card'} · ${playerName}${runSuffix}${sitSuffix}`;
 
         state.adjustments.push({
           id: 'adj_' + Date.now(),
           kind: 'card',
-          cardType: ev.cardType,
+          cardType: dec.cardType,
           player: playerName,
-          sitOut: ev.sitOut,
+          sitOut: dec.sitOut,
           inning: isSuperOverActive() ? `SO ${state.superOver.currentInning}` : `Inn ${state.currentInning}`,
           over: formatOvers(inn.legalBalls),
           team: teamName,
           role: roleLabel,
           type: typeLabel,
           badgeText: badgeText,
-          runs: Math.abs(signedDelta),
-          signedDelta: signedDelta,
+          runs: Math.abs(appliedDelta),
+          signedDelta: appliedDelta,
           reason: reason
         });
       } else {
@@ -3686,6 +3819,135 @@
         scBadge.innerText = `${list.length} Recorded`;
         scList.innerHTML = renderRows(list);
       }
+    }
+
+    // ================= SUPER USER POST-INNINGS / POST-MATCH TALLY =================
+    function canShowSuperUserTally() {
+      const inn1Done = Boolean(state.innings?.[0]?.isInningComplete);
+      const inn2ActiveOrDone = Boolean(state.currentInning === 2 || state.innings?.[1]?.legalBalls > 0 || state.innings?.[1]?.isInningComplete);
+      const matchDone = Boolean(state.matchWinner);
+      return currentRole === 'scorer' && (inn1Done || inn2ActiveOrDone || matchDone);
+    }
+
+    function openSuperUserTallyModal() {
+      if (currentRole !== 'scorer') {
+        alert("Unlock Scorer Mode with PIN first.");
+        return;
+      }
+      const inn1 = state.innings[0];
+      const inn2 = state.innings[1];
+      const sideSelect = document.getElementById('suTallySideSelect');
+      sideSelect.innerHTML = `
+        <option value="0">1st Innings — ${inn1.battingTeam} (${inn1.totalRuns}/${inn1.wickets})</option>
+        <option value="1" ${(state.currentInning === 2 || inn2.legalBalls > 0 || state.matchWinner) ? 'selected' : ''}>2nd Innings — ${inn2.battingTeam} (${inn2.totalRuns}/${inn2.wickets})</option>
+      `;
+      document.getElementById('suTallySignSelect').value = 'add';
+      document.getElementById('suTallyRunsInput').value = '1';
+      document.getElementById('suTallyReasonInput').value = '';
+      syncSuperUserTallyInputs();
+      document.getElementById('superUserTallyModal').classList.remove('hidden');
+    }
+
+    function closeSuperUserTallyModal() {
+      document.getElementById('superUserTallyModal').classList.add('hidden');
+    }
+
+    function syncSuperUserTallyInputs() {
+      const idx = parseInt(document.getElementById('suTallySideSelect').value) || 0;
+      const inn = state.innings[idx];
+      document.getElementById('suCurrentSideScore').innerText = `${inn.battingTeam}: ${inn.totalRuns}/${inn.wickets} (${formatOvers(inn.legalBalls)} ov)`;
+      updateSuperUserTallyPreview();
+    }
+
+    function updateSuperUserTallyPreview() {
+      const idx = parseInt(document.getElementById('suTallySideSelect').value) || 0;
+      const inn = state.innings[idx];
+      const sign = document.getElementById('suTallySignSelect').value;
+      const runs = Math.max(1, parseInt(document.getElementById('suTallyRunsInput').value) || 0);
+      const delta = (sign === 'add') ? runs : -runs;
+      const nextRuns = inn.totalRuns + delta;
+      const box = document.getElementById('suTallyPreviewBox');
+      if (!box) return;
+      box.innerText = `Preview: ${inn.battingTeam} total ${inn.totalRuns} ${delta >= 0 ? '+' : ''}${delta} → ${nextRuns}/${inn.wickets}`;
+    }
+
+    function recomputeMainMatchResultAfterEdit() {
+      const inn1 = state.innings[0];
+      const inn2 = state.innings[1];
+      const maxBalls = state.maxOvers * 6;
+      const inn2StartedOrDone = state.currentInning === 2 || inn2.legalBalls > 0 || inn2.isInningComplete || Boolean(state.matchWinner);
+
+      if (!inn2StartedOrDone) {
+        state.matchWinner = null;
+        state.matchResultText = null;
+        return;
+      }
+
+      const target = inn1.totalRuns + 1;
+      if (inn2.totalRuns >= target) {
+        state.matchWinner = inn2.battingTeam;
+        const wicketsLeft = state.team2.roster.length - inn2.wickets;
+        state.matchResultText = `${inn2.battingTeam} won by ${wicketsLeft} wicket${wicketsLeft > 1 ? 's' : ''}`;
+      } else if (inn2.isInningComplete || inn2.legalBalls >= maxBalls) {
+        if (inn1.totalRuns > inn2.totalRuns) {
+          state.matchWinner = inn1.battingTeam;
+          const runDiff = inn1.totalRuns - inn2.totalRuns;
+          state.matchResultText = `${inn1.battingTeam} won by ${runDiff} run${runDiff > 1 ? 's' : ''}`;
+        } else if (inn1.totalRuns === inn2.totalRuns) {
+          state.matchWinner = 'Tied';
+          state.matchResultText = "Match Tied";
+        } else {
+          state.matchWinner = inn2.battingTeam;
+          const wicketsLeft = state.team2.roster.length - inn2.wickets;
+          state.matchResultText = `${inn2.battingTeam} won by ${wicketsLeft} wicket${wicketsLeft > 1 ? 's' : ''}`;
+        }
+      } else {
+        // Innings 2 still live and chasing below target
+        state.matchWinner = null;
+        state.matchResultText = null;
+      }
+    }
+
+    function confirmSuperUserTally() {
+      const idx = parseInt(document.getElementById('suTallySideSelect').value) || 0;
+      const sign = document.getElementById('suTallySignSelect').value;
+      const runs = parseInt(document.getElementById('suTallyRunsInput').value);
+      const reason = document.getElementById('suTallyReasonInput').value.trim() || 'Super User Manual Tally Adjustment';
+
+      if (!runs || runs <= 0) {
+        alert("Please enter a valid number of runs (1 or more).");
+        return;
+      }
+
+      recordStateForUndo();
+      if (!Array.isArray(state.adjustments)) state.adjustments = [];
+
+      const inn = state.innings[idx];
+      const delta = (sign === 'add') ? runs : -runs;
+      inn.totalRuns += delta;
+
+      const isAward = delta > 0;
+      const typeLabel = isAward ? 'Award' : 'Penalty';
+      const signStr = isAward ? `+${runs}` : `-${runs}`;
+
+      state.adjustments.push({
+        id: 'adj_' + Date.now(),
+        kind: 'tally',
+        inning: `Inn ${idx + 1}`,
+        over: formatOvers(inn.legalBalls),
+        team: inn.battingTeam,
+        role: 'Super User Tally',
+        type: typeLabel,
+        badgeText: `${typeLabel} (${signStr} runs · Tally)`,
+        runs: runs,
+        signedDelta: delta,
+        reason: reason
+      });
+
+      recomputeMainMatchResultAfterEdit();
+      closeSuperUserTallyModal();
+      saveState();
+      renderAll();
     }
 
     function renderUmpireCredits() {
@@ -4196,6 +4458,11 @@
       renderMatchAwards();
       renderUmpireCredits();
       renderMatchAdjustments();
+      const suBtn = document.getElementById('superUserEditScorecardBtn');
+      if (suBtn) {
+        if (canShowSuperUserTally()) suBtn.classList.remove('hidden');
+        else suBtn.classList.add('hidden');
+      }
     }
 
     function renderSuperOverScorecard() {
