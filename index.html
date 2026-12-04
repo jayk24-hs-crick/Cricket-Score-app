@@ -852,7 +852,7 @@
           </div>
           <div>
             <label class="text-xs text-amber-400 font-bold block mb-1">Scorer PIN (4 Digits)</label>
-            <input type="password" id="setupScorerPin" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="1234" class="w-full bg-slate-800 border border-amber-500/50 rounded-lg px-2.5 py-1.5 text-xs text-amber-300 font-mono font-bold tracking-widest text-center">
+            <input type="password" id="setupScorerPin" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="1788" class="w-full bg-slate-800 border border-amber-500/50 rounded-lg px-2.5 py-1.5 text-xs text-amber-300 font-mono font-bold tracking-widest text-center">
           </div>
         </div>
       </div>
@@ -1505,7 +1505,7 @@
       currentInning: 1,
       matchWinner: null,
       matchResultText: null,
-      scorerPin: '1234',
+      scorerPin: '1788',
       innings: [
         createNewInningObject('HS Hurricanes', 'Mighty Splendours'),
         createNewInningObject('Mighty Splendours', 'HS Hurricanes')
@@ -1781,7 +1781,7 @@
       document.getElementById('setupTeam2Select').value = HSPL_TEAMS[t2Name] ? t2Name : 'CUSTOM';
 
       document.getElementById('setupMaxOvers').value = state.maxOvers || 10;
-      document.getElementById('setupScorerPin').value = state.scorerPin || '1234';
+      document.getElementById('setupScorerPin').value = state.scorerPin || '1788';
       document.getElementById('setupT1Roster').value = (state.team1.roster || []).join('\n');
       document.getElementById('setupT2Roster').value = (state.team2.roster || []).join('\n');
       battingFirstChoice = 1;
@@ -1887,7 +1887,7 @@
 
     function verifyScorerPin() {
       const input = document.getElementById('pinInputEntry').value.trim();
-      const expected = String(state.scorerPin || '1234').trim();
+      const expected = String(state.scorerPin || '1788').trim();
 
       if (input === expected) {
         currentRole = 'scorer';
@@ -3229,7 +3229,7 @@
       t1NonStriker.innerHTML = batFirstRoster.map((name, i) => `<option value="${i}" ${i === 1 ? 'selected' : ''}>${name}</option>`).join('');
       t2Bowler.innerHTML = bowlFirstRoster.map((name, i) => `<option value="${i}" ${i === 0 ? 'selected' : ''}>${name}</option>`).join('');
 
-      document.getElementById('setupScorerPin').value = state.scorerPin || '1234';
+      document.getElementById('setupScorerPin').value = state.scorerPin || '1788';
       updateTossButtonsUI();
     }
 
@@ -3365,7 +3365,7 @@
       const tAName = document.getElementById('setupTeam1Name').value.trim() || 'Team A';
       const tBName = document.getElementById('setupTeam2Name').value.trim() || 'Team B';
       const overs = parseInt(document.getElementById('setupMaxOvers').value) || 10;
-      const pin = document.getElementById('setupScorerPin').value.trim() || '1234';
+      const pin = document.getElementById('setupScorerPin').value.trim() || '1788';
       const straightUmp = document.getElementById('setupStraightUmpire').value.trim();
       const legUmp = document.getElementById('setupLegUmpire').value.trim();
 
