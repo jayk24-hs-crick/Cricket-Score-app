@@ -84,9 +84,12 @@
       <div id="viewerBanner" class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-center text-xs text-slate-400 flex items-center justify-between gap-2">
         <span class="flex items-center gap-1.5 min-w-0">
           <span class="text-emerald-400 shrink-0">📺</span>
-          <span id="viewerSyncStatusText" class="truncate"><strong>Live Spectator Feed:</strong> Watching remotely</span>
+          <span id="viewerSyncStatusText" class="truncate"><strong>Family Live Feed:</strong> Watching from home</span>
         </span>
         <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="forceViewerRefresh()" class="text-amber-300 font-bold underline hover:text-amber-200 text-[11px]">
+            ↻ Refresh
+          </button>
           <button type="button" onclick="copyLiveViewerLink()" class="text-sky-300 font-bold underline hover:text-sky-200 text-[11px]">
             Share Link
           </button>
@@ -197,7 +200,7 @@
         <div class="flex justify-between items-center text-xs text-slate-400 font-bold uppercase tracking-wider border-b border-slate-800 pb-1.5">
           <span>Batter (Runs)</span>
           <div class="flex gap-4">
-            <span>Balls</span>
+            <span>Balls/9</span>
             <span>R(B)</span>
             <span>4s/6s</span>
             <span>SR</span>
@@ -1429,8 +1432,8 @@
 
   <!-- JAVASCRIPT ENGINE -->
   <script>
-    const MATCH_STORAGE_KEY = 'hs_cricket_match_v79_free_rotation_and_live_link';
-    const HISTORY_STORAGE_KEY = 'hs_cricket_history_v79_free_rotation_and_live_link';
+    const MATCH_STORAGE_KEY = 'hs_cricket_match_v81_balls_x_of_9_dropdown';
+    const HISTORY_STORAGE_KEY = 'hs_cricket_history_v81_balls_x_of_9_dropdown';
     const MAX_CONSECUTIVE_BALLS = 9;
 
     const HSPL_LEAGUE_LOGO = "data:image/webp;base64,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";
@@ -1922,10 +1925,23 @@
           } else if (currentRole === 'scorer') {
             publishLiveState();
           }
-        }, 8000);
+        }, 5000);
       } catch (e) {
         updateLiveSyncIndicators(false, 'Live relay unavailable');
       }
+    }
+
+    function forceViewerRefresh() {
+      const pingTopic = `hspl/cagecricket/ping/${activeRoomId || FIXED_LIVE_CHANNEL}`;
+      updateLiveSyncIndicators(isLiveConnected, 'Syncing latest score...');
+      if (!mqttClient || !mqttClient.connected) {
+        initLiveSync();
+      } else {
+        try {
+          mqttClient.publish(pingTopic, JSON.stringify({ req: 'sync', ts: Date.now() }), { qos: 0 });
+        } catch (e) {}
+      }
+      renderAll();
     }
 
     document.addEventListener('visibilitychange', () => {
@@ -2911,14 +2927,14 @@
       if (striker) {
         const opt = document.createElement('option');
         opt.value = 'striker';
-        opt.innerText = `Striker: ${getFormattedPlayerName(striker.name, inn.battingTeam)} (${striker.runs}r · ${striker.balls} balls played)`;
+        opt.innerText = `Striker: ${getFormattedPlayerName(striker.name, inn.battingTeam)} (${striker.runs}r · ${striker.balls}/${MAX_CONSECUTIVE_BALLS} balls)`;
         posSelect.appendChild(opt);
       }
 
       if (nonStriker) {
         const opt = document.createElement('option');
         opt.value = 'nonStriker';
-        opt.innerText = `Non-Striker: ${getFormattedPlayerName(nonStriker.name, inn.battingTeam)} (${nonStriker.runs}r · ${nonStriker.balls} balls played)`;
+        opt.innerText = `Non-Striker: ${getFormattedPlayerName(nonStriker.name, inn.battingTeam)} (${nonStriker.runs}r · ${nonStriker.balls}/${MAX_CONSECUTIVE_BALLS} balls)`;
         posSelect.appendChild(opt);
       }
 
@@ -2936,7 +2952,9 @@
         const opt = document.createElement('option');
         opt.value = b.originalIndex;
         const ballsPlayed = b.balls || 0;
-        const statusNote = ballsPlayed === 0 ? '0 balls played · Yet to bat' : `${b.runs}r · ${ballsPlayed} balls played`;
+        const statusNote = ballsPlayed === 0
+          ? `0/${MAX_CONSECUTIVE_BALLS} balls · Yet to bat`
+          : `${b.runs}r · ${ballsPlayed}/${MAX_CONSECUTIVE_BALLS} balls`;
         opt.innerText = `${getFormattedPlayerName(b.name, inn.battingTeam)} (${statusNote})`;
         incomingSelect.appendChild(opt);
       });
@@ -3003,7 +3021,7 @@
           const opt = document.createElement('option');
           opt.value = b.originalIndex;
           const ballsFaced = b.balls || 0;
-          const tag = ballsFaced === 0 ? ' (0 balls played · Yet to bat)' : ` (${b.runs}r · ${ballsFaced} balls played)`;
+          const tag = ballsFaced === 0 ? ` (0/${MAX_CONSECUTIVE_BALLS} balls · Yet to bat)` : ` (${b.runs}r · ${ballsFaced}/${MAX_CONSECUTIVE_BALLS} balls)`;
           opt.innerText = `${getFormattedPlayerName(b.name, inn.battingTeam)}${tag}`;
           nextSelect.appendChild(opt);
         });
@@ -3192,7 +3210,7 @@
         const opt = document.createElement('option');
         opt.value = inn.strikerIndex;
         if (presetRole !== 'nonStriker') opt.selected = true;
-        opt.innerText = `${getFormattedPlayerName(striker.name, inn.battingTeam)} (Striker · ${striker.balls} balls played)`;
+        opt.innerText = `${getFormattedPlayerName(striker.name, inn.battingTeam)} (Striker · ${striker.balls}/${MAX_CONSECUTIVE_BALLS} balls)`;
         targetSelect.appendChild(opt);
       }
 
@@ -3200,7 +3218,7 @@
         const opt = document.createElement('option');
         opt.value = inn.nonStrikerIndex;
         if (presetRole === 'nonStriker') opt.selected = true;
-        opt.innerText = `${getFormattedPlayerName(nonStriker.name, inn.battingTeam)} (Non-Striker · ${nonStriker.balls} balls played)`;
+        opt.innerText = `${getFormattedPlayerName(nonStriker.name, inn.battingTeam)} (Non-Striker · ${nonStriker.balls}/${MAX_CONSECUTIVE_BALLS} balls)`;
         targetSelect.appendChild(opt);
       }
 
@@ -3217,7 +3235,9 @@
         const opt = document.createElement('option');
         opt.value = b.originalIndex;
         const ballsPlayed = b.balls || 0;
-        const tag = ballsPlayed === 0 ? '0 balls played' : `${b.runs}r · ${ballsPlayed} balls played`;
+        const tag = ballsPlayed === 0
+          ? `0/${MAX_CONSECUTIVE_BALLS} balls · Yet to bat`
+          : `${b.runs}r · ${ballsPlayed}/${MAX_CONSECUTIVE_BALLS} balls`;
         opt.innerText = `${getFormattedPlayerName(b.name, inn.battingTeam)} (${tag})`;
         nextSelect.appendChild(opt);
       });
@@ -4879,7 +4899,7 @@
       if (striker) {
         const sName = getFormattedPlayerName(striker.name, inn.battingTeam);
         document.getElementById('strikerNameDisplay').innerText = `${sName} - ${striker.runs}* (${striker.balls}b)`;
-        document.getElementById('strikerStretch').innerText = `${striker.balls}b`;
+        document.getElementById('strikerStretch').innerText = `${striker.balls}/${MAX_CONSECUTIVE_BALLS}`;
         document.getElementById('strikerRuns').innerText = striker.runs;
         document.getElementById('strikerBalls').innerText = striker.balls;
         document.getElementById('strikerFours').innerText = striker.fours;
@@ -4920,7 +4940,7 @@
         if (swapBtn && currentRole === 'scorer') swapBtn.classList.remove('hidden');
         const nsName = getFormattedPlayerName(nonStriker.name, inn.battingTeam);
         document.getElementById('nonStrikerNameDisplay').innerText = `${nsName} - ${nonStriker.runs} (${nonStriker.balls}b)`;
-        document.getElementById('nonStrikerStretch').innerText = `${nonStriker.balls}b`;
+        document.getElementById('nonStrikerStretch').innerText = `${nonStriker.balls}/${MAX_CONSECUTIVE_BALLS}`;
         document.getElementById('nonStrikerRuns').innerText = nonStriker.runs;
         document.getElementById('nonStrikerBalls').innerText = nonStriker.balls;
         document.getElementById('nonStrikerFours').innerText = nonStriker.fours;
