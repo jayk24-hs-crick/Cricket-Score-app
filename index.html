@@ -8,6 +8,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- SheetJS for Excel / CSV Import -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <!-- MQTT.js over WebSocket for Zero-Config Live Viewer Sync -->
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 
   <style>
     .tab-active { border-bottom: 3px solid #10b981; color: #10b981; font-weight: 700; }
@@ -36,7 +38,13 @@
       </div>
     </div>
     
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-1.5">
+      <!-- Live Sync Status & Share Viewer Link Button -->
+      <button id="shareLiveViewerBtn" type="button" onclick="copyLiveViewerLink()" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition flex items-center gap-1 bg-sky-950/90 hover:bg-sky-900 text-sky-300 border-sky-500/50 shadow-sm" title="Copy Live Viewer Link for Friends & Family">
+        <span id="liveSyncDot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+        <span id="liveSyncBtnLabel">Share Live</span>
+      </button>
+
       <!-- Role Toggle Button -->
       <button id="modeToggleBtn" type="button" onclick="handleRoleToggle()" class="px-2.5 py-1 rounded-full text-xs font-bold border transition flex items-center gap-1.5 bg-slate-800 text-slate-300 border-slate-700">
         <span id="roleIconContainer" class="flex items-center text-xs">👁️</span>
@@ -73,14 +81,19 @@
     <div id="tabMatch" class="space-y-3">
 
       <!-- Viewer Banner -->
-      <div id="viewerBanner" class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-center text-xs text-slate-400 flex items-center justify-between">
-        <span class="flex items-center gap-1.5">
-          <span class="text-amber-400">🔒</span>
-          <span><strong>Viewer Mode:</strong> Read-only pitch scorecard</span>
+      <div id="viewerBanner" class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-center text-xs text-slate-400 flex items-center justify-between gap-2">
+        <span class="flex items-center gap-1.5 min-w-0">
+          <span class="text-emerald-400 shrink-0">📺</span>
+          <span id="viewerSyncStatusText" class="truncate"><strong>Live Spectator Feed:</strong> Watching remotely</span>
         </span>
-        <button type="button" onclick="openPinModal()" class="text-emerald-400 font-bold underline hover:text-emerald-300 text-[11px]">
-          Unlock Scorer
-        </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="copyLiveViewerLink()" class="text-sky-300 font-bold underline hover:text-sky-200 text-[11px]">
+            Share Link
+          </button>
+          <button type="button" onclick="openPinModal()" class="text-emerald-400 font-bold underline hover:text-emerald-300 text-[11px]">
+            Scorer PIN
+          </button>
+        </div>
       </div>
 
       <!-- Winner / Tie Notification Banner -->
@@ -342,12 +355,17 @@
           <div id="matchAdjustmentsList" class="space-y-1 text-slate-200"></div>
         </div>
 
-        <!-- Auto-Archive Status Indicator & Manual Checkpoint -->
-        <div class="pt-1 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-emerald-400/90 px-1">
-          <span class="flex items-center gap-1">🟢 Auto-saved to History on every ball</span>
-          <button type="button" onclick="archiveCurrentMatch(true)" class="underline hover:text-emerald-300 font-bold">
-            Force Snapshot
-          </button>
+        <!-- Auto-Archive & Live Broadcast Status Indicator -->
+        <div class="pt-1 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-emerald-400/90 px-1 gap-2">
+          <span class="flex items-center gap-1 truncate" id="scorerBroadcastStatus">📡 Live Broadcast: Connecting...</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="copyLiveViewerLink()" class="underline text-sky-300 hover:text-sky-200 font-bold">
+              Copy Live Link
+            </button>
+            <button type="button" onclick="archiveCurrentMatch(true)" class="underline hover:text-emerald-300 font-bold">
+              Snapshot
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -1208,10 +1226,10 @@
       </div>
 
       <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700 space-y-2 text-xs">
-        <label class="text-slate-300 font-bold block">Select Next Incoming Batter:</label>
+        <label class="text-slate-300 font-bold block">Select Next Incoming Batter or Continue:</label>
         <select id="forcedPauseNextBatterSelect" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white font-semibold"></select>
         <p class="text-[10px] text-amber-300/80 leading-normal">
-          * Note: Player can return later once all other teammates on the bench have faced at least 6 balls or are out.
+          * Shows "Keep [Batter] Batting (Continue ∞)" plus all non-out bench teammates with balls faced. Auto-defaults to Continue when all outside batters have faced 6+ balls.
         </p>
       </div>
 
@@ -1353,8 +1371,8 @@
 
   <!-- JAVASCRIPT ENGINE -->
   <script>
-    const MATCH_STORAGE_KEY = 'hs_cricket_match_v72_full_audit';
-    const HISTORY_STORAGE_KEY = 'hs_cricket_history_v72_full_audit';
+    const MATCH_STORAGE_KEY = 'hs_cricket_match_v77_fixed_live_room';
+    const HISTORY_STORAGE_KEY = 'hs_cricket_history_v77_fixed_live_room';
     const MAX_CONSECUTIVE_BALLS = 9;
 
     const HSPL_LEAGUE_LOGO = "data:image/webp;base64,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";
@@ -1614,11 +1632,219 @@
       }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      if (!state.matchId) {
-        state.matchId = 'match_' + Date.now();
+    // ================= LIVE WEBSOCKET (MQTT) VIEWER SYNC ENGINE =================
+    const MQTT_BROKERS = [
+      'wss://broker.emqx.io:8084/mqtt',
+      'wss://broker.hivemq.com:8884/mqtt'
+    ];
+    let mqttClient = null;
+    let mqttBrokerIdx = 0;
+    let isLiveConnected = false;
+    let activeRoomId = null;
+
+    function resolveRoomId() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlMatch = params.get('match');
+        if (urlMatch && urlMatch.trim()) {
+          return urlMatch.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function syncUrlRoomParam(roomId) {
+      try {
+        if (!roomId) return;
+        const url = new URL(window.location.href);
+        if (url.searchParams.get('match') !== roomId) {
+          url.searchParams.set('match', roomId);
+          window.history.replaceState({}, '', url.toString());
+        }
+      } catch (e) {}
+    }
+
+    function getLiveViewerUrl() {
+      const roomId = activeRoomId || state.matchId || ('match_' + Date.now());
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('match', roomId);
+        url.hash = '';
+        return url.toString();
+      } catch (e) {
+        const base = window.location.href.split('?')[0].split('#')[0];
+        return `${base}?match=${encodeURIComponent(roomId)}`;
       }
+    }
+
+    function copyLiveViewerLink() {
+      if (!activeRoomId) {
+        activeRoomId = state.matchId || ('match_' + Date.now());
+        syncUrlRoomParam(activeRoomId);
+      }
+      if (currentRole === 'scorer') {
+        publishLiveState();
+      }
+      const shareUrl = getLiveViewerUrl();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(() => {
+          alert(`Live Viewer Link copied!\n\n${shareUrl}\n\nShare this link on WhatsApp—everyone who opens it will see live ball-by-ball updates automatically.`);
+        }).catch(() => {
+          prompt("Copy this Live Viewer Link and share on WhatsApp:", shareUrl);
+        });
+      } else {
+        prompt("Copy this Live Viewer Link and share on WhatsApp:", shareUrl);
+      }
+    }
+
+    function buildSyncPayload() {
+      const clone = JSON.parse(JSON.stringify(state));
+      // Strip heavy base64 logo strings from network payload (viewer resolves team logos locally from HSPL_TEAMS)
+      if (clone.team1 && clone.team1.logo) delete clone.team1.logo;
+      if (clone.team2 && clone.team2.logo) delete clone.team2.logo;
+      // Keep last 5 undo states only so payload stays compact (<15 KB)
+      if (Array.isArray(clone.historyStack) && clone.historyStack.length > 5) {
+        clone.historyStack = clone.historyStack.slice(-5);
+      }
+      clone._syncTs = Date.now();
+      return JSON.stringify(clone);
+    }
+
+    function updateLiveSyncIndicators(connected, noteText = null) {
+      isLiveConnected = connected;
+      const dot = document.getElementById('liveSyncDot');
+      const btnLabel = document.getElementById('liveSyncBtnLabel');
+      const scorerStatus = document.getElementById('scorerBroadcastStatus');
+      const viewerStatus = document.getElementById('viewerSyncStatusText');
+
+      if (dot) {
+        dot.className = connected
+          ? 'w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse'
+          : 'w-2 h-2 rounded-full bg-amber-400 inline-block';
+      }
+      if (btnLabel) {
+        btnLabel.innerText = connected ? 'Live Link' : 'Share Live';
+      }
+      if (scorerStatus) {
+        scorerStatus.innerText = connected
+          ? `📡 Live Broadcast ON (Room: ${activeRoomId})`
+          : (noteText || '📡 Live Broadcast: Reconnecting...');
+      }
+      if (viewerStatus && currentRole === 'viewer') {
+        if (noteText) {
+          viewerStatus.innerHTML = `<strong>Viewer Mode:</strong> ${noteText}`;
+        } else if (connected) {
+          viewerStatus.innerHTML = `<strong>Live Viewer:</strong> Synced (${activeRoomId})`;
+        } else {
+          viewerStatus.innerHTML = `<strong>Viewer Mode:</strong> Connecting to live match...`;
+        }
+      }
+    }
+
+    function publishLiveState() {
+      if (!mqttClient || !mqttClient.connected || !activeRoomId) return;
+      try {
+        const topic = `hspl/cagecricket/live/${activeRoomId}`;
+        mqttClient.publish(topic, buildSyncPayload(), { qos: 1, retain: true });
+      } catch (e) {
+        console.warn('Live publish failed:', e);
+      }
+    }
+
+    function initLiveSync() {
+      if (typeof mqtt === 'undefined') {
+        updateLiveSyncIndicators(false, 'Offline mode (local only)');
+        return;
+      }
+      if (mqttClient) {
+        try { mqttClient.end(true); } catch (e) {}
+      }
+
+      const brokerUrl = MQTT_BROKERS[mqttBrokerIdx % MQTT_BROKERS.length];
+      const clientId = 'hspl_' + Math.random().toString(16).slice(2, 10);
+      const dataTopic = `hspl/cagecricket/live/${activeRoomId}`;
+      const pingTopic = `hspl/cagecricket/ping/${activeRoomId}`;
+
+      updateLiveSyncIndicators(false);
+
+      try {
+        mqttClient = mqtt.connect(brokerUrl, {
+          clientId: clientId,
+          clean: true,
+          connectTimeout: 8000,
+          reconnectPeriod: 3000
+        });
+
+        mqttClient.on('connect', () => {
+          updateLiveSyncIndicators(true);
+          mqttClient.subscribe([dataTopic, pingTopic], { qos: 1 }, () => {
+            if (currentRole === 'scorer') {
+              publishLiveState();
+            } else {
+              // Ask active scorer for immediate state push in case retained message is unavailable
+              mqttClient.publish(pingTopic, JSON.stringify({ req: 'sync', ts: Date.now() }), { qos: 0 });
+            }
+          });
+        });
+
+        mqttClient.on('message', (topic, message) => {
+          try {
+            const raw = message.toString();
+            if (!raw) return;
+            if (topic === pingTopic) {
+              if (currentRole === 'scorer') {
+                publishLiveState();
+              }
+              return;
+            }
+            if (topic === dataTopic && currentRole === 'viewer') {
+              const incoming = JSON.parse(raw);
+              if (incoming && incoming.team1 && incoming.team2 && Array.isArray(incoming.innings)) {
+                state = incoming;
+                localStorage.setItem(MATCH_STORAGE_KEY, JSON.stringify(state));
+                autoSyncLiveMatchToHistory();
+                renderAll();
+                const timeNow = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                updateLiveSyncIndicators(true, `Live · Updated ${timeNow}`);
+              }
+            }
+          } catch (err) {
+            console.warn('Live message parse error:', err);
+          }
+        });
+
+        mqttClient.on('error', () => {
+          mqttBrokerIdx += 1;
+          updateLiveSyncIndicators(false, 'Switching live relay...');
+        });
+
+        mqttClient.on('offline', () => {
+          updateLiveSyncIndicators(false);
+        });
+
+        if (window._hsplSpectatorInterval) {
+          clearInterval(window._hsplSpectatorInterval);
+        }
+        window._hsplSpectatorInterval = setInterval(() => {
+          if (!mqttClient) return;
+          if (!mqttClient.connected) {
+            try { mqttClient.connect(); } catch (e) {}
+          } else if (currentRole === 'viewer') {
+            mqttClient.publish(pingTopic, JSON.stringify({ req: 'sync', ts: Date.now() }), { qos: 0 });
+          }
+        }, 10000);
+      } catch (e) {
+        updateLiveSyncIndicators(false, 'Live relay unavailable');
+      }
+    }
+
+    const FIXED_LIVE_CHANNEL = 'hspl_live';
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const urlRoom = resolveRoomId();
+      loadState();
+      activeRoomId = urlRoom || FIXED_LIVE_CHANNEL;
+      syncUrlRoomParam(activeRoomId);
       if (!state.umpires) {
         state.umpires = { straight: '', leg: '' };
       }
@@ -1644,6 +1870,7 @@
       refreshLineupSelectors();
       applyRoleUI();
       renderAll();
+      initLiveSync();
     });
 
     function populateTeamPresetDropdowns() {
@@ -1740,6 +1967,9 @@
       try {
         localStorage.setItem(MATCH_STORAGE_KEY, JSON.stringify(state));
         autoSyncLiveMatchToHistory();
+        if (currentRole === 'scorer') {
+          publishLiveState();
+        }
       } catch (e) {
         console.error("Save state error:", e);
       }
@@ -1837,6 +2067,7 @@
         closePinModal();
         applyRoleUI();
         renderAll();
+        publishLiveState();
         if (!isSuperOverActive() && state.currentInning === 1 && state.innings[0]?.isInningComplete && !state.matchWinner) {
           openSecondInningsLineupModal();
         }
@@ -2399,15 +2630,39 @@
       return !inn.batters.some(b => !b.isOut && b.stretchBalls < 6 && !b.isExemptFromLimit);
     }
 
-    // 9-Ball Mandatory Stepping-Out Limit (Enforced for ALL batters including last pair before earlier 9-ball batters return)
+    // Returns ALL non-out bench batters (not currently striker or non-striker), regardless of whether they faced <6 or >=6 balls
+    function getAllBenchBatters() {
+      const inn = currentInning();
+      const list = [];
+      inn.batters.forEach((b, idx) => {
+        if (b.isOut || b.isRedCarded) return;
+        if (idx === inn.strikerIndex || idx === inn.nonStrikerIndex) return;
+        list.push({ ...b, originalIndex: idx });
+      });
+      return list;
+    }
+
+    // 9-Ball Limit Check:
+    // - Last Man Standing (solo) continues automatically past 9 balls.
+    // - Otherwise displays the 9-ball prompt with ALL bench batters (showing balls faced) PLUS a "Continue Batting (Same Batter)" option
+    //   so the scorer can either rotate to any teammate OR force the same batter to continue (e.g., last over / all outside batters faced 6+ balls).
     function checkStretchLimit(batterIdx) {
       const inn = currentInning();
-      if (inn.isLastManStanding) return false;
+      const nonOutCount = inn.batters.filter(b => !b.isOut && !b.isRedCarded).length;
+      if (inn.isLastManStanding || nonOutCount <= 1) {
+        inn.isLastManStanding = true;
+        if (inn.batters[batterIdx]) {
+          inn.batters[batterIdx].isPaused = false;
+          inn.batters[batterIdx].isExemptFromLimit = true;
+          inn.batters[batterIdx].dismissalText = 'not out';
+        }
+        return false;
+      }
 
       const batter = inn.batters[batterIdx];
       if (!batter) return false;
 
-      // Only exempt if this batter has ALREADY completed their 9-ball spell and returned
+      // Exempt if this batter is already in their returning/continued unlimited spell
       if (batter.isExemptFromLimit) {
         return false;
       }
@@ -2415,31 +2670,59 @@
       if (batter.stretchBalls >= MAX_CONSECUTIVE_BALLS) {
         batter.isPaused = true;
         batter.dismissalText = `retd (${batter.stretchBalls}b)`;
-        const available = getEligibleBatters();
-        if (available.length === 0) {
+        const allBench = getAllBenchBatters();
+        if (allBench.length === 0) {
           inn.isLastManStanding = true;
           batter.isPaused = false;
           batter.isExemptFromLimit = true;
           batter.dismissalText = 'not out';
           return false;
         } else {
-          openForcedPauseModal(batter.name, available);
+          openForcedPauseModal(batter.name, allBench, batterIdx);
           return true;
         }
       }
       return false;
     }
 
-    function openForcedPauseModal(batterName, availableList) {
-      document.getElementById('forcedPauseMsg').innerText = `${batterName} faced ${MAX_CONSECUTIVE_BALLS} consecutive balls and must step out. Select incoming batter:`;
+    function openForcedPauseModal(batterName, availableList, currentBatterIdx = null) {
+      const inn = currentInning();
+      const allBenchFacedSix = availableList.every(b => (b.balls || 0) >= 6 || b.isExemptFromLimit);
+      document.getElementById('forcedPauseMsg').innerText = allBenchFacedSix
+        ? `${batterName} reached ${MAX_CONSECUTIVE_BALLS} balls. All outside batters have already faced 6+ balls — you can let ${batterName} continue or pick any teammate:`
+        : `${batterName} faced ${MAX_CONSECUTIVE_BALLS} consecutive balls. Choose incoming batter or force ${batterName} to continue:`;
+
       const select = document.getElementById('forcedPauseNextBatterSelect');
       select.innerHTML = '';
 
-      availableList.forEach(b => {
+      // Option to force the SAME batter to continue batting (∞ Unlimited spell)
+      if (currentBatterIdx !== null && inn.batters[currentBatterIdx]) {
+        const curB = inn.batters[currentBatterIdx];
+        const continueOpt = document.createElement('option');
+        continueOpt.value = `CONTINUE_${currentBatterIdx}`;
+        continueOpt.innerText = `▶ Keep ${getFormattedPlayerName(curB.name, inn.battingTeam)} Batting (${curB.balls || 0}b faced · Continue ∞)`;
+        if (allBenchFacedSix) {
+          continueOpt.selected = true;
+        }
+        select.appendChild(continueOpt);
+      }
+
+      // Sort fresh batters (<6 balls) first, while showing ALL remaining non-out batters with balls faced
+      const sorted = [...availableList].sort((a, b) => (a.balls || 0) - (b.balls || 0));
+
+      sorted.forEach((b, i) => {
         const opt = document.createElement('option');
         opt.value = b.originalIndex;
-        const tag = b.isExemptFromLimit ? ' (∞ Unlimited Spell)' : (b.isPaused ? ` (Resumes at ${b.stretchBalls}/${MAX_CONSECUTIVE_BALLS}b)` : ' (Fresh - <6b)');
-        opt.innerText = `${getFormattedPlayerName(b.name, currentInning().battingTeam)}${tag}`;
+        const ballsFaced = b.balls || 0;
+        const statusTag = b.isExemptFromLimit
+          ? '∞ Unlimited'
+          : (b.stretchBalls >= MAX_CONSECUTIVE_BALLS
+              ? 'Returning · ∞'
+              : (b.isPaused ? `Paused · ${b.stretchBalls}/${MAX_CONSECUTIVE_BALLS}b` : (ballsFaced === 0 ? 'Yet to bat' : `${ballsFaced}b faced`)));
+        opt.innerText = `${getFormattedPlayerName(b.name, inn.battingTeam)} (${ballsFaced} balls faced · ${statusTag})`;
+        if (!allBenchFacedSix && i === 0) {
+          opt.selected = true;
+        }
         select.appendChild(opt);
       });
 
@@ -2451,22 +2734,33 @@
       const select = document.getElementById('forcedPauseNextBatterSelect');
       if (select.value === "") return;
 
-      const nextIdx = parseInt(select.value);
-      const incomingBatter = inn.batters[nextIdx];
-
-      // Grant unlimited (∞) if returning after a pause once all teammates faced 6+ balls, or if 9-ball rotation is complete
-      if ((incomingBatter.isPaused && checkAllBattersFacedSixBalls()) || incomingBatter.stretchBalls >= MAX_CONSECUTIVE_BALLS || checkAllBattersCompletedNineBalls()) {
-        incomingBatter.isExemptFromLimit = true;
-      }
-
-      incomingBatter.hasBatted = true;
-      incomingBatter.isPaused = false;
-      incomingBatter.dismissalText = 'not out';
-
-      if (inn.batters[inn.nonStrikerIndex]?.isPaused) {
-        inn.nonStrikerIndex = nextIdx;
+      // Check if scorer chose to keep the SAME batter continuing past 9 balls
+      if (String(select.value).startsWith('CONTINUE_')) {
+        const keepIdx = parseInt(select.value.replace('CONTINUE_', ''), 10);
+        const keepBatter = inn.batters[keepIdx];
+        if (keepBatter) {
+          keepBatter.isPaused = false;
+          keepBatter.isExemptFromLimit = true;
+          keepBatter.dismissalText = 'not out';
+        }
       } else {
-        inn.strikerIndex = nextIdx;
+        const nextIdx = parseInt(select.value, 10);
+        const incomingBatter = inn.batters[nextIdx];
+
+        // Grant unlimited (∞) if returning after having already completed 6+ / 9 balls or if all teammates faced 6+ / 9 balls
+        if (incomingBatter.isPaused || incomingBatter.stretchBalls >= 6 || checkAllBattersFacedSixBalls() || checkAllBattersCompletedNineBalls()) {
+          incomingBatter.isExemptFromLimit = true;
+        }
+
+        incomingBatter.hasBatted = true;
+        incomingBatter.isPaused = false;
+        incomingBatter.dismissalText = 'not out';
+
+        if (inn.batters[inn.nonStrikerIndex]?.isPaused) {
+          inn.nonStrikerIndex = nextIdx;
+        } else {
+          inn.strikerIndex = nextIdx;
+        }
       }
 
       document.getElementById('forcedPauseModal').classList.add('hidden');
@@ -2616,10 +2910,17 @@
       const so2WicketEnd = isSuperOverActive() && state.superOver.wicketLimit === 2 && inn.wickets >= 1;
 
       if (!so2WicketEnd) {
-        available.forEach(b => {
+        const benchPool = isSuperOverActive() ? available : getAllBenchBatters();
+        const sortedPool = [...benchPool].sort((a, b) => (a.balls || 0) - (b.balls || 0));
+        sortedPool.forEach(b => {
           const opt = document.createElement('option');
           opt.value = b.originalIndex;
-          const tag = isSuperOverActive() ? ' (Available)' : (b.isExemptFromLimit ? ' (∞ Unlimited)' : (b.isPaused ? ` (Resumes at ${b.stretchBalls}/${MAX_CONSECUTIVE_BALLS}b)` : ' (Fresh - <6b)'));
+          const ballsFaced = b.balls || 0;
+          const tag = isSuperOverActive()
+            ? ` (${ballsFaced}b faced)`
+            : (b.isExemptFromLimit
+                ? ` (${ballsFaced}b faced · ∞ Unlimited)`
+                : (b.isPaused ? ` (${ballsFaced}b faced · Paused at ${b.stretchBalls}b)` : ` (${ballsFaced}b faced)`));
           opt.innerText = `${getFormattedPlayerName(b.name, inn.battingTeam)}${tag}`;
           nextSelect.appendChild(opt);
         });
@@ -3358,6 +3659,8 @@
         : { name: tAName, roster: tARoster, captain: tACaptain };
 
       state.matchId = 'match_' + Date.now();
+      activeRoomId = resolveRoomId() || FIXED_LIVE_CHANNEL;
+      syncUrlRoomParam(activeRoomId);
       state.team1 = batFirstObj;
       state.team2 = bowlFirstObj;
       state.umpires = { straight: straightUmp, leg: legUmp };
@@ -3377,9 +3680,10 @@
       initInningStats(1, 0, 1, 0);
 
       saveState();
+      initLiveSync();
       switchTab('match');
       renderAll();
-      alert(`Setup applied! ${batFirstObj.name} batting first.`);
+      alert(`Setup applied! ${batFirstObj.name} batting first. Tap "Live Link" in the top bar to share the live viewer URL.`);
     }
 
     function computeMatchAwardsFromState(targetState) {
@@ -4076,8 +4380,11 @@
             state.innings[state.currentInning - 1].isInningComplete = false;
           }
         }
+        activeRoomId = state.matchId || ('match_' + Date.now());
+        syncUrlRoomParam(activeRoomId);
         syncSetupInputsFromState();
         saveState();
+        initLiveSync();
         applyRoleUI();
         renderAll();
         switchTab('match');
@@ -4774,6 +5081,7 @@
         text += `_Special thanks to our umpires for regulating the game!_\n\n`;
       }
 
+      text += `📲 *Live Scoreboard Link:* ${getLiveViewerUrl()}\n`;
       text += `_Scored pitch-side on HSPL Cage Cricket Scorer_`;
 
       navigator.clipboard.writeText(text).then(() => {
